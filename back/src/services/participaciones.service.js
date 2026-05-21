@@ -179,6 +179,7 @@ const deleteParticipacionAndConsequences = async (idParticipacionEquipo) => {
   const client = await pool.connect();
   const partidosEliminados = [];
   const partidosAvanzados = [];
+  const partidosActivos = []; // Rastrear partidos que siguen activos
 
   try {
     await client.query("BEGIN");
@@ -292,8 +293,10 @@ const deleteParticipacionAndConsequences = async (idParticipacionEquipo) => {
               );
             }
           }
+        } else {
+          // El partido sigue activo, rastrearlo para recalcular predicción
+          partidosActivos.push(idPartido);
         }
-        // Si remRes.rowCount >= clasificanPorSerie: no hacer nada, el partido sigue activo
         continue;
       }
 
@@ -343,7 +346,30 @@ const deleteParticipacionAndConsequences = async (idParticipacionEquipo) => {
     }
 
     await client.query("COMMIT");
-    return { deleted: true, partidosEliminados, partidosAvanzados };
+
+    // Recalcular predicciones para partidos que siguen activos (después de COMMIT)
+    const prediccionesActualizadas = [];
+    for (const idPartido of partidosActivos) {
+      try {
+        const prediccion = await partidosService.getPrediccionPartido(idPartido);
+        if (prediccion) {
+          prediccionesActualizadas.push({
+            id_partido: idPartido,
+            prediccion,
+          });
+        }
+      } catch (e) {
+        // Si falla el cálculo de predicción, continuar sin ese partido
+        console.error(`Error recalculando predicción para partido ${idPartido}:`, e.message);
+      }
+    }
+
+    return { 
+      deleted: true, 
+      partidosEliminados, 
+      partidosAvanzados,
+      prediccionesActualizadas,
+    };
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
