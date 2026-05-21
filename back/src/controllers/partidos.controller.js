@@ -9,6 +9,37 @@ const {
 } = require("../utils/http");
 const { AppError } = require("../utils/errors");
 
+// Función auxiliar para convertir formato AM/PM a 24 horas
+// Ej: "2:30 PM" -> "14:30", "9:15 AM" -> "09:15", "14:30" -> "14:30"
+const convertirHoraA24 = (horaStr) => {
+  if (!horaStr || typeof horaStr !== 'string') return horaStr;
+  
+  const trimmed = horaStr.trim();
+  
+  // Si no contiene AM/PM, asumir que ya está en 24 horas
+  if (!trimmed.match(/\s*(AM|PM|am|pm)/i)) {
+    return trimmed;
+  }
+
+  // Parsear formato AM/PM
+  const match = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)$/i);
+  if (!match) {
+    return trimmed; // No se puede parsear, devolver como está
+  }
+
+  let [, horasStr, minutosStr, periodo] = match;
+  let horas = parseInt(horasStr, 10);
+  const minutos = parseInt(minutosStr, 10);
+
+  if (periodo.toUpperCase() === 'PM' && horas !== 12) {
+    horas += 12;
+  } else if (periodo.toUpperCase() === 'AM' && horas === 12) {
+    horas = 0;
+  }
+
+  return `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}`;
+};
+
 const listPartidos = asyncHandler(async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
   const data = await partidosService.listPartidos({
@@ -80,11 +111,55 @@ const updatePartido = asyncHandler(async (req, res) => {
       );
     }
 
-    // Validar que la fecha sea un datetime válido
-    const nuevaFecha = new Date(req.body.fecha_hora);
-    if (isNaN(nuevaFecha.getTime())) {
-      throw new AppError(400, "fecha_hora debe ser una fecha válida en formato ISO");
+    // Validar que la fecha sea un datetime válido (puede venir en formato AM/PM o ISO)
+    let fechaHoraAjustada = req.body.fecha_hora;
+
+    // Si contiene AM/PM, requiere conversión especial
+    if (fechaHoraAjustada && typeof fechaHoraAjustada === 'string' && fechaHoraAjustada.match(/\s*(AM|PM|am|pm)/i)) {
+      // Formato esperado: "YYYY-MM-DD HH:MM AM/PM" o similar
+      // Intentar parsear y reconstruir como ISO
+      try {
+        // Buscar patrón: fecha + hora AM/PM
+        const match = fechaHoraAjustada.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)$/);
+        if (!match) {
+          // Intentar con slash: DD/MM/YYYY HH:MM AM/PM
+          const matchSlash = fechaHoraAjustada.match(/^(\d{1,2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})\s*(AM|PM|am|pm)$/);
+          if (matchSlash) {
+            const [, day, month, year, horaStr, minutos, periodo] = matchSlash;
+            let hora = parseInt(horaStr, 10);
+            if (periodo.toUpperCase() === 'PM' && hora !== 12) {
+              hora += 12;
+            } else if (periodo.toUpperCase() === 'AM' && hora === 12) {
+              hora = 0;
+            }
+            fechaHoraAjustada = `${year}-${month}-${day}T${hora.toString().padStart(2, '0')}:${minutos}:00.000Z`;
+          }
+        } else {
+          const [, year, month, day, horaStr, minutos, periodo] = match;
+          let hora = parseInt(horaStr, 10);
+          if (periodo.toUpperCase() === 'PM' && hora !== 12) {
+            hora += 12;
+          } else if (periodo.toUpperCase() === 'AM' && hora === 12) {
+            hora = 0;
+          }
+          fechaHoraAjustada = `${year}-${month}-${day}T${hora.toString().padStart(2, '0')}:${minutos}:00.000Z`;
+        }
+      } catch (e) {
+        // Si no se puede convertir, dejar como está y dejar que falle la validación siguiente
+      }
     }
+
+    // Validar que la fecha sea un datetime válido
+    const nuevaFecha = new Date(fechaHoraAjustada);
+    if (isNaN(nuevaFecha.getTime())) {
+      throw new AppError(
+        400,
+        "fecha_hora debe ser una fecha válida en formato ISO (YYYY-MM-DDTHH:MM:SS) o ISO con AM/PM"
+      );
+    }
+
+    // Asignar la fecha ajustada al payload
+    req.body.fecha_hora = fechaHoraAjustada;
   }
 
   const data = await partidosService.updatePartido(idPartido, req.body || {});
