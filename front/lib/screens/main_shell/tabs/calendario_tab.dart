@@ -190,7 +190,9 @@ class _CalendarioTabState extends State<CalendarioTab> {
     final local = partido.fechaHora.toLocal();
     final fechaLabel =
         '${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}/${local.year.toString().padLeft(4, '0')}';
-    final horaLabel = TimeOfDay.fromDateTime(local).format(context);
+    // Usar formato 24 horas (HH:MM) en lugar de AM/PM
+    final horaLabel =
+        '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
 
     final arbitroLabel = (partido.arbitroNombre == null || partido.arbitroNombre!.trim().isEmpty)
         ? '—'
