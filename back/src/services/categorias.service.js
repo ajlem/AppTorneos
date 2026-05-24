@@ -1,5 +1,16 @@
+/**
+ * Servicio de Categorías
+ * ======================
+ * Contiene la lógica de negocio y consultas SQL para la gestión de categorías.
+ * Se comunica directamente con la base de datos a través del pool de conexiones.
+ */
+
 const { pool } = require("../db/pool");
 
+/**
+ * Lista categorías con paginación.
+ * Devuelve las columnas principales incluyendo el icono.
+ */
 const listCategorias = async ({ limit, offset }) => {
   const result = await pool.query(
     `SELECT
@@ -14,10 +25,14 @@ const listCategorias = async ({ limit, offset }) => {
      LIMIT $1 OFFSET $2`,
     [limit, offset],
   );
-
   return result.rows;
 };
 
+/**
+ * Crea una categoría y, por defecto, la asocia con todos los tipos de torneo existentes.
+ * Si se subió un icono, se guarda su nombre de archivo.
+ * Retorna la categoría creada completa.
+ */
 const createCategoria = async (payload) => {
   const inserted = await pool.query(
     `INSERT INTO categoria (nombre, participantes_por_partida, norma, descripcion, icono)
@@ -49,10 +64,12 @@ const createCategoria = async (payload) => {
      WHERE id_categoria = $1`,
     [idCategoria],
   );
-
   return result.rows[0] || null;
 };
 
+/**
+ * Obtiene el nombre del archivo de icono de una categoría.
+ */
 const getCategoriaIcono = async (idCategoria) => {
   const result = await pool.query(
     `SELECT icono
@@ -60,10 +77,12 @@ const getCategoriaIcono = async (idCategoria) => {
      WHERE id_categoria = $1`,
     [idCategoria],
   );
-
   return result.rows[0]?.icono || null;
 };
 
+/**
+ * Lista los tipos de torneo asociados a una categoría.
+ */
 const listTiposTorneoByCategoriaId = async (idCategoria) => {
   const result = await pool.query(
     `SELECT
@@ -76,7 +95,6 @@ const listTiposTorneoByCategoriaId = async (idCategoria) => {
      ORDER BY tt.nombre ASC`,
     [idCategoria],
   );
-
   return result.rows;
 };
 

@@ -1,3 +1,10 @@
+/**
+ * Router principal de la API versión 1
+ * ====================================
+ * Monta todas las rutas de los distintos recursos bajo el prefijo /api/v1.
+ * También proporciona un endpoint raíz con información de recursos disponibles.
+ */
+
 const express = require("express");
 const usuariosRoutes = require("./usuarios.routes");
 const equiposRoutes = require("./equipos.routes");
@@ -8,12 +15,12 @@ const torneosRoutes = require("./torneos.routes");
 const partidosRoutes = require("./partidos.routes");
 const participacionesRoutes = require("./participaciones.routes");
 const estadisticasRoutes = require("./estadisticas.routes");
-
 const invitacionesRoutes = require("./invitaciones.routes");
 const notificacionesRoutes = require("./notificaciones.routes");
 
 const router = express.Router();
 
+// Endpoint informativo raíz
 router.get("/", (_req, res) => {
   res.json({
     ok: true,
@@ -36,6 +43,7 @@ router.get("/", (_req, res) => {
   });
 });
 
+// Montaje de rutas
 router.use("/usuarios", usuariosRoutes);
 router.use("/equipos", equiposRoutes);
 router.use("/categorias", categoriasRoutes);
@@ -45,7 +53,6 @@ router.use("/torneos", torneosRoutes);
 router.use("/partidos", partidosRoutes);
 router.use("/participaciones", participacionesRoutes);
 router.use("/estadisticas", estadisticasRoutes);
-
 router.use("/invitaciones", invitacionesRoutes);
 router.use("/notificaciones", notificacionesRoutes);
 

@@ -1,13 +1,43 @@
+/**
+ * Servicio de Partidos
+ * ===================
+ * Contiene la lógica de negocio y las consultas SQL para la gestión de partidos.
+ * 
+ * Funcionalidades principales:
+ *  - CRUD de partidos
+ *  - Cálculo de ELO multijugador
+ *  - Predicción de resultados mediante script Python
+ *  - Registro de puntuaciones por el árbitro, con recálculo de clasificación
+ *  - Normas de puntuación de liga configurables
+ * 
+ * Dependencias externas:
+ *  - torneos.service (avance de rondas)
+ *  - Proceso hijo de Python (predicciones)
+ */
+
 const { pool } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const torneosService = require("./torneos.service");
 const { execFile } = require("node:child_process");
 const path = require("node:path");
 
+// Factor K del sistema ELO: determina la magnitud de los cambios de puntuación.
 const ELO_K_FACTOR = 32;
 
+// -----------------------------------------------------------
+// Funciones puras para cálculo de ELO multijugador
+// -----------------------------------------------------------
+
+/**
+ * Calcula la puntuación esperada entre dos equipos según sus ELOs.
+ * Fórmula estándar: 1 / (1 + 10^((eloB - eloA) / 400))
+ */
 const expectedScore = (eloA, eloB) => 1 / (1 + 10 ** ((eloB - eloA) / 400));
 
+/**
+ * Determina el resultado (score) entre dos equipos basándose en sus puntos.
+ * 1 = victoria, 0 = derrota, 0.5 = empate.
+ */
 const scoreFromPoints = (pointsA, pointsB) => {
   if (pointsA > pointsB) {
     return 1;
@@ -20,6 +50,10 @@ const scoreFromPoints = (pointsA, pointsB) => {
   return 0.5;
 };
 
+/**
+ * Calcula una puntuación promedio por pares (pairwise) de un equipo contra sus rivales,
+ * usando una función de score dada.
+ */
 const computePairwisePlacementScore = (team, rivals, scoreFn) => {
   if (!rivals.length) {
     return 0.5;
@@ -32,6 +66,11 @@ const computePairwisePlacementScore = (team, rivals, scoreFn) => {
   return total / rivals.length;
 };
 
+/**
+ * Calcula el ajuste de ELO para un equipo en un partido multijugador.
+ * Compara el rendimiento esperado (basado en ELO) con el real (basado en puntos)
+ * y devuelve las métricas de posición y el delta de ELO.
+ */
 const getMultiTeamEloAdjustment = (team, rivals) => {
   const scoreEsperado = computePairwisePlacementScore(
     team,
@@ -57,6 +96,17 @@ const getMultiTeamEloAdjustment = (team, rivals) => {
   };
 };
 
+// -----------------------------------------------------------
+// Parseo de la norma de puntuación para ligas
+// -----------------------------------------------------------
+
+/**
+ * Parsea la configuración de puntuación de una liga desde un string.
+ * Soporta tres formatos:
+ *  - "posiciones": pos1=10,pos2=5,...
+ *  - "duelo": victoria=3,empate=1,derrota=0
+ *  - Legacy: tres números separados por caracteres no numéricos (ej. "3-1-0")
+ */
 const parseNormaPuntuacionLiga = (raw) => {
   if (!raw || typeof raw !== "string") return null;
   const pairs = raw
@@ -135,6 +185,16 @@ const parseNormaPuntuacionLiga = (raw) => {
   return null;
 };
 
+// -----------------------------------------------------------
+// Recomputación de clasificación en ligas
+// -----------------------------------------------------------
+
+/**
+ * Recalcula la clasificación de un torneo de tipo Liga.
+ * Recorre todos los partidos acabados del torneo y asigna puntos
+ * según la norma configurada (duelo o posiciones).
+ * Actualiza la tabla participacion_torneo_equipo con los nuevos puntos.
+ */
 const recomputeClasificacionLiga = async (client, { idTorneo, norma }) => {
   // 1) Puntos por participación: inicial 0
   const puntosLiga = new Map();
@@ -252,6 +312,13 @@ const recomputeClasificacionLiga = async (client, { idTorneo, norma }) => {
   }
 };
 
+// -----------------------------------------------------------
+// CRUD de partidos
+// -----------------------------------------------------------
+
+/**
+ * Lista partidos con paginación y filtros opcionales por torneo y estado.
+ */
 const listPartidos = async ({ limit, offset, torneoId, estado }) => {
   const values = [limit, offset];
   const filters = [];
@@ -287,6 +354,9 @@ const listPartidos = async ({ limit, offset, torneoId, estado }) => {
   return result.rows;
 };
 
+/**
+ * Obtiene un partido por su ID con el nombre del torneo.
+ */
 const getPartidoById = async (idPartido) => {
   const result = await pool.query(
     `SELECT
@@ -305,6 +375,10 @@ const getPartidoById = async (idPartido) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Crea un partido nuevo.
+ * El estado por defecto es "planificado".
+ */
 const createPartido = async ({ id_torneo, fecha_hora, lugar, estado }) => {
   const result = await pool.query(
     `INSERT INTO partido (id_torneo, fecha_hora, lugar, estado)
@@ -316,6 +390,9 @@ const createPartido = async ({ id_torneo, fecha_hora, lugar, estado }) => {
   return getPartidoById(result.rows[0].id_partido);
 };
 
+/**
+ * Actualiza un partido existente dinámicamente según los campos del payload.
+ */
 const updatePartido = async (idPartido, payload) => {
   const mapping = {
     id_torneo: "id_torneo",
@@ -355,6 +432,9 @@ const updatePartido = async (idPartido, payload) => {
   return getPartidoById(idPartido);
 };
 
+/**
+ * Elimina un partido (borrado lógico: cambia estado a "cancelado").
+ */
 const deletePartido = async (idPartido) => {
   const result = await pool.query(
     `UPDATE partido
@@ -368,6 +448,14 @@ const deletePartido = async (idPartido) => {
   return Boolean(result.rowCount);
 };
 
+// -----------------------------------------------------------
+// Predicción de partidos (Python externo)
+// -----------------------------------------------------------
+
+/**
+ * Ejecuta el script Python de predicción con los ELOs de los equipos
+ * y un factor de escala. Soporta fallback de "python" a "python3".
+ */
 const _runPythonPrediccion = async ({ elos, scale }) => {
   const repoRoot = path.resolve(__dirname, "../../..");
   const scriptPath = path.join(repoRoot, "python", "prediccion.py");
@@ -419,6 +507,12 @@ const _runPythonPrediccion = async ({ elos, scale }) => {
   }
 };
 
+/**
+ * Obtiene la predicción de resultado para un partido.
+ * Usa el ELO histórico de los equipos a la fecha del partido (si existe).
+ * Si hay menos de 2 equipos, devuelve "sin_prediccion".
+ * El parámetro 'scale' permite ajustar la sensibilidad del modelo.
+ */
 const getPrediccionPartido = async (idPartido, { scale } = {}) => {
   const scaleValue = Number.isFinite(scale) && Number(scale) > 0 ? Number(scale) : 400;
 
@@ -517,6 +611,28 @@ const getPrediccionPartido = async (idPartido, { scale } = {}) => {
   };
 };
 
+// -----------------------------------------------------------
+// Registro de puntuaciones por el árbitro
+// -----------------------------------------------------------
+
+/**
+ * Registra las puntuaciones de un partido por parte del árbitro.
+ * 
+ * Realiza múltiples validaciones:
+ *  - Al menos 2 puntuaciones
+ *  - Participaciones distintas
+ *  - El partido debe estar en estado "acabado"
+ *  - Las participaciones deben pertenecer al torneo del partido
+ *  - En eliminación, no se permite empate
+ *  - En modo posiciones, las posiciones deben ser válidas y sin repeticiones
+ * 
+ * Luego:
+ *  - Inserta o actualiza las puntuaciones en participacion_partido
+ *  - Recalcula la clasificación de la liga si aplica
+ *  - Recalcula el ELO de los equipos (o usa el historial existente)
+ *  - Registra el acta del árbitro si se proporciona
+ *  - Si es eliminación directa y no quedan partidos pendientes, avanza la ronda
+ */
 const registrarPuntuacionesArbitro = async ({
   idPartido,
   puntuaciones,

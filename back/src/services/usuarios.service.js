@@ -1,5 +1,36 @@
+/**
+ * Servicio de Usuarios
+ * ===================
+ * Contiene la lógica de negocio y las consultas SQL para la gestión de usuarios.
+ *
+ * Funcionalidades:
+ *  - Calendario de partidos del usuario (como jugador, árbitro y organizador)
+ *  - Listado de usuarios con búsqueda por texto, email exacto o nombre de usuario exacto
+ *  - Consulta de usuario por ID (sin contraseña)
+ *  - Creación de usuario con contraseña hasheada (pgcrypto)
+ *  - Login verificando credenciales con crypt
+ *  - Actualización de usuario (correo, nombre de usuario y contraseña)
+ *  - Eliminación de usuario
+ */
+
 const { pool } = require("../db/pool");
 
+// -----------------------------------------------------------
+// Calendario de partidos del usuario
+// -----------------------------------------------------------
+
+/**
+ * Obtiene el calendario de partidos de un usuario en sus distintos roles:
+ *  - Como jugador (a través de los equipos a los que pertenece actualmente)
+ *  - Como árbitro (a través de la tabla arbitro_torneo)
+ *  - Como organizador de torneos
+ *
+ * Devuelve para cada partido los equipos participantes y si el usuario
+ * pertenece a cada uno de ellos.
+ *
+ * Filtros opcionales: desde, hasta (fecha), estado.
+ * Paginación: limit, offset.
+ */
 const getCalendarioUsuario = async ({
   idUsuario,
   desde,
@@ -152,6 +183,17 @@ const getCalendarioUsuario = async ({
   return result.rows;
 };
 
+// -----------------------------------------------------------
+// CRUD de usuarios
+// -----------------------------------------------------------
+
+/**
+ * Lista usuarios con paginación.
+ * Permite búsqueda por texto (q), email exacto o nombre de usuario exacto.
+ * Solo uno de los filtros puede estar presente (validado en el controlador).
+ *
+ * Si se busca por email o username, devuelve 0 o 1 resultado exacto.
+ */
 const listUsuarios = async ({ limit, offset, q, email, username }) => {
   const values = [limit, offset];
   let where = "";
@@ -184,6 +226,10 @@ const listUsuarios = async ({ limit, offset, q, email, username }) => {
   return result.rows;
 };
 
+/**
+ * Obtiene un usuario por su ID.
+ * No devuelve la contraseña (password_hash) por seguridad.
+ */
 const getUsuarioById = async (idUsuario) => {
   const result = await pool.query(
     `SELECT id_usuario, correo, nombre_usuario, nombre, apellidos, fechanacimiento, genero, fotoperfil
@@ -195,6 +241,10 @@ const getUsuarioById = async (idUsuario) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Crea un nuevo usuario.
+ * La contraseña se almacena hasheada usando la extensión pgcrypto de PostgreSQL.
+ */
 const createUsuario = async ({ correo, nombre_usuario, password }) => {
   const result = await pool.query(
     `INSERT INTO usuario (correo, nombre_usuario, password_hash)
@@ -206,6 +256,10 @@ const createUsuario = async ({ correo, nombre_usuario, password }) => {
   return result.rows[0];
 };
 
+/**
+ * Verifica las credenciales de un usuario (login).
+ * Compara la contraseña proporcionada con el hash almacenado usando crypt.
+ */
 const loginUsuario = async ({ correo, password }) => {
   const result = await pool.query(
     `SELECT id_usuario, correo, nombre_usuario
@@ -216,6 +270,14 @@ const loginUsuario = async ({ correo, password }) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Actualiza los datos de un usuario.
+ * Solo permite cambiar correo, nombre_usuario y password.
+ * La contraseña se actualiza con un nuevo hash si se proporciona.
+ *
+ * NOTA: No maneja otros campos como nombre, apellidos, fecha de nacimiento o género.
+ * El controlador updateMe gestiona esos campos directamente con SQL (ver usuarios.controller.js).
+ */
 const updateUsuario = async (idUsuario, payload) => {
   const fields = [];
   const values = [];
@@ -252,6 +314,9 @@ const updateUsuario = async (idUsuario, payload) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Elimina un usuario físicamente de la base de datos.
+ */
 const deleteUsuario = async (idUsuario) => {
   const result = await pool.query(
     `DELETE FROM usuario

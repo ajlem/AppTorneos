@@ -1,8 +1,18 @@
+/**
+ * Servicio de Invitaciones
+ * ========================
+ * Gestiona la creación, consulta, aceptación y rechazo de invitaciones.
+ * Incluye lógica post-aceptación: añadir árbitro al torneo o jugador al equipo.
+ * Captura el error específico de tabla inexistente (42P01).
+ */
+
 const { pool } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 
-
-// Crear invitación generalista
+/**
+ * Crea una invitación genérica.
+ * Si la tabla no existe (código 42P01), devuelve un error específico.
+ */
 async function crearInvitacion({ tipo, id_torneo, id_equipo, id_usuario_invitado, id_usuario_invitador, datos }) {
   try {
     const result = await pool.query(
@@ -19,7 +29,9 @@ async function crearInvitacion({ tipo, id_torneo, id_equipo, id_usuario_invitado
   }
 }
 
-// Consultar invitaciones pendientes por id_usuario_invitado
+/**
+ * Obtiene las invitaciones pendientes de un usuario.
+ */
 async function obtenerInvitacionesPendientesPorUsuario(id_usuario_invitado) {
   try {
     const { rows } = await pool.query(
@@ -35,10 +47,15 @@ async function obtenerInvitacionesPendientesPorUsuario(id_usuario_invitado) {
   }
 }
 
-// Lógica de aceptación según tipo
+/**
+ * Acepta una invitación:
+ * 1. Cambia estado a 'aceptada'.
+ * 2. Según el tipo, inserta en arbitro_torneo o pertenece.
+ * Retorna null si la invitación ya no estaba pendiente.
+ */
 async function aceptarInvitacion(idInvitacion) {
   try {
-    // 1. Marcar como aceptada y obtener invitación
+    // 1. Marcar como aceptada
     const { rows } = await pool.query(
       `UPDATE invitacion SET estado = 'aceptada', fecha_respuesta = NOW()
        WHERE id_invitacion = $1 AND estado = 'pendiente'
@@ -50,13 +67,11 @@ async function aceptarInvitacion(idInvitacion) {
 
     // 2. Lógica según tipo
     if (invitacion.tipo === "arbitro_torneo") {
-      // Insertar en arbitro_torneo
       await pool.query(
         `INSERT INTO arbitro_torneo (id_usuario, id_torneo) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
         [invitacion.id_usuario_invitado, invitacion.id_torneo]
       );
     } else if (invitacion.tipo === "jugador_equipo") {
-      // Insertar en pertenece
       await pool.query(
         `INSERT INTO pertenece (id_usuario, id_equipo, fecha_inicio) VALUES ($1, $2, CURRENT_DATE) ON CONFLICT DO NOTHING`,
         [invitacion.id_usuario_invitado, invitacion.id_equipo]
@@ -71,6 +86,9 @@ async function aceptarInvitacion(idInvitacion) {
   }
 }
 
+/**
+ * Rechaza una invitación cambiando su estado a 'rechazada'.
+ */
 async function rechazarInvitacion(idInvitacion) {
   try {
     const { rows } = await pool.query(

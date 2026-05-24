@@ -1,3 +1,10 @@
+/**
+ * Rutas de Torneos
+ * ================
+ * Incluye CRUD, clasificación, partidos, participaciones, formulario,
+ * solicitudes y generación de enfrentamientos/brackets.
+ * Solo la actualización usa authMiddleware.
+ */
 
 const express = require("express");
 const controller = require("../controllers/torneos.controller");

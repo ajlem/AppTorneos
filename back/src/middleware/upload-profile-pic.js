@@ -1,8 +1,18 @@
+/**
+ * Configuración de subida de fotos de perfil (Multer)
+ * ===================================================
+ * Guarda la imagen usando el id del usuario autenticado como nombre de archivo.
+ * La extensión se toma del nombre original.
+ *
+ * ASPECTOS MEJORABLES: Ruta del directorio hardcodeada y dependencia de req.user.id_usuario.
+ */
+
 const multer = require("multer");
 const path = require("path");
 
-// Almacena la foto con el nombre <idUsuario>.ext en la carpeta profile_pics
+// Ruta absoluta hardcodeada
 const PROFILE_PICS_DIR = "/workspace/back/public/profile_pics";
+
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, PROFILE_PICS_DIR);

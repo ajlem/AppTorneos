@@ -1,3 +1,13 @@
+/**
+ * Controlador de Torneos
+ * ======================
+ * Maneja las peticiones HTTP relacionadas con torneos: CRUD, formulario de encuesta,
+ * generación de enfrentamientos, brackets de eliminación, clasificación y partidos.
+ *
+ * Las operaciones de base de datos están delegadas en torneos.service.js,
+ * manteniendo una buena separación de responsabilidades.
+ */
+
 const torneosService = require("../services/torneos.service");
 const {
   ok,
@@ -9,6 +19,14 @@ const {
 } = require("../utils/http");
 const { AppError } = require("../utils/errors");
 
+// -------------------------------------------
+// Consultas de torneos
+// -------------------------------------------
+
+/**
+ * Lista torneos con paginación y filtros opcionales.
+ * Filtros permitidos: estado, organizadorId, categoriaId, tipoTorneoId.
+ */
 const listTorneos = asyncHandler(async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
   const data = await torneosService.listTorneos({
@@ -23,6 +41,9 @@ const listTorneos = asyncHandler(async (req, res) => {
   ok(res, data, { limit, offset, count: data.length });
 });
 
+/**
+ * Obtiene un torneo por su ID.
+ */
 const getTorneoById = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
   const data = await torneosService.getTorneoById(idTorneo);
@@ -34,12 +55,22 @@ const getTorneoById = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Crea un nuevo torneo. Los campos obligatorios son: nombre, id_categoria, id_tipo_torneo.
+ * NOTA: No se asigna automáticamente el organizador desde el usuario autenticado.
+ */
 const createTorneo = asyncHandler(async (req, res) => {
   requireFields(req.body, ["nombre", "id_categoria", "id_tipo_torneo"]);
   const data = await torneosService.createTorneo(req.body);
   created(res, data);
 });
 
+/**
+ * Actualiza un torneo existente.
+ * Se realiza una verificación de autorización: si hay usuario autenticado (req.user),
+ * solo el organizador del torneo puede modificarlo.
+ *
+ */
 const updateTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
 
@@ -66,7 +97,7 @@ const updateTorneo = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
-/* //Opción con autenticación JWT para verificar que solo el organizador pueda modificar el torneo
+/* // Opción con autenticación JWT más estricta (comentada, posible mejora)
 const updateTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
   // Obtener torneo actual para verificar organizador
@@ -83,6 +114,9 @@ const updateTorneo = asyncHandler(async (req, res) => {
 });
 */
 
+/**
+ * Elimina un torneo por su ID.
+ */
 const deleteTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
   const deleted = await torneosService.deleteTorneo(idTorneo);
@@ -94,6 +128,13 @@ const deleteTorneo = asyncHandler(async (req, res) => {
   ok(res, { deleted: true });
 });
 
+// -------------------------------------------
+// Formulario de encuesta del torneo
+// -------------------------------------------
+
+/**
+ * Obtiene el formulario/encuesta asociado a un torneo.
+ */
 const getFormularioTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
   const data = await torneosService.getFormularioByTorneoId(idTorneo);
@@ -109,6 +150,10 @@ const getFormularioTorneo = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Actualiza el formulario/encuesta de un torneo.
+ * Requiere el campo "formulario" en el cuerpo.
+ */
 const updateFormularioTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
 
@@ -132,24 +177,45 @@ const updateFormularioTorneo = asyncHandler(async (req, res) => {
   });
 });
 
+// -------------------------------------------
+// Generación de competiciones
+// -------------------------------------------
+
+/**
+ * Genera los enfrentamientos para un torneo (fase de grupos o liga).
+ * Parámetro: idTorneo en la URL.
+ */
 const generarEnfrentamientos = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.idTorneo, "idTorneo");
   const data = await torneosService.generarEnfrentamientos(idTorneo);
   created(res, data);
 });
 
+/**
+ * Genera el bracket de eliminación directa para un torneo.
+ */
 const generarBracketEliminacion = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.idTorneo, "idTorneo");
   const data = await torneosService.generarEliminacion(idTorneo);
   created(res, data);
 });
 
+/**
+ * Avanza una ronda en el bracket de eliminación directa.
+ */
 const avanzarRondaEliminacion = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.idTorneo, "idTorneo");
   const data = await torneosService.avanzarRondaEliminacion(idTorneo);
   created(res, data);
 });
 
+// -------------------------------------------
+// Consultas de resultados
+// -------------------------------------------
+
+/**
+ * Obtiene la clasificación/posiciones de un torneo.
+ */
 const getClasificacionTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
   const data = await torneosService.getClasificacionTorneo(idTorneo);
@@ -161,6 +227,9 @@ const getClasificacionTorneo = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Obtiene los partidos de un torneo (sin paginación actual).
+ */
 const getPartidosTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
   const data = await torneosService.getPartidosTorneo(idTorneo);
@@ -172,6 +241,11 @@ const getPartidosTorneo = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Obtiene las participaciones (equipos/jugadores) de un torneo.
+ * La validación de existencia se basa en que el servicio devuelva un array;
+ * si no es array, se asume torneo no encontrado.
+ */
 const getParticipacionesTorneo = asyncHandler(async (req, res) => {
   const idTorneo = parsePositiveInt(req.params.id, "id");
   const data = await torneosService.getParticipacionesTorneo(idTorneo);

@@ -1,3 +1,9 @@
+/**
+ * Rutas de Tipos de Torneo
+ * ========================
+ * Solo listado público.
+ */
+
 const express = require("express");
 const tiposTorneoController = require("../controllers/tipos_torneo.controller");
 

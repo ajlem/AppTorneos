@@ -7,6 +7,10 @@ import 'package:front/features/torneos/domain/torneo.dart';
 import 'package:front/screens/torneos/torneo_detalle_screen.dart';
 import 'package:front/peticion/unirse_torneo.dart';
 
+/// Widget principal que muestra la lista de torneos con filtros.
+///
+/// Obtiene los torneos del backend y permite filtrar por nombre, estado, tipo,
+/// categoría y rango de fechas. Incluye un indicador cuando hay filtros activos.
 class TorneosBody extends StatefulWidget {
   const TorneosBody({super.key});
 
@@ -17,6 +21,7 @@ class TorneosBody extends StatefulWidget {
 class _TorneosBodyState extends State<TorneosBody> {
       bool _showFilters = false;
 
+      /// Indica si al menos un filtro está establecido.
       bool get _hasActiveFilters {
         return (_filterNombre != null && _filterNombre!.isNotEmpty) ||
             (_filterEstado != null && _filterEstado!.isNotEmpty) ||
@@ -35,22 +40,26 @@ class _TorneosBodyState extends State<TorneosBody> {
 
     final TextEditingController _nombreController = TextEditingController();
 
+    /// Obtiene la lista de estados únicos presentes en los torneos.
     List<String> _getEstados(List<Torneo> torneos) {
       final estados = torneos.map((t) => t.estado ?? '').where((e) => e.isNotEmpty).toSet().toList();
       estados.sort();
       return estados;
     }
+    /// Obtiene la lista de tipos de torneo únicos.
     List<String> _getTipos(List<Torneo> torneos) {
       final tipos = torneos.map((t) => t.tipoTorneoNombre ?? '').where((e) => e.isNotEmpty).toSet().toList();
       tipos.sort();
       return tipos;
     }
+    /// Obtiene la lista de categorías únicas.
     List<String> _getCategorias(List<Torneo> torneos) {
       final cats = torneos.map((t) => t.categoriaNombre ?? '').where((e) => e.isNotEmpty).toSet().toList();
       cats.sort();
       return cats;
     }
 
+    /// Aplica todos los filtros activos a la lista de torneos.
     List<Torneo> _applyFilters(List<Torneo> torneos) {
       return torneos.where((t) {
         if (_filterNombre != null && _filterNombre!.isNotEmpty && !(t.nombre.toLowerCase().contains(_filterNombre!.toLowerCase()))) {
@@ -83,6 +92,7 @@ class _TorneosBodyState extends State<TorneosBody> {
     _nombreController.dispose();
     super.dispose();
   }
+  /// Convierte un estado en su forma legible y capitalizada.
   static String _prettyEstado(String value) {
     final normalized = value.trim().toLowerCase();
     switch (normalized) {
@@ -111,6 +121,8 @@ class _TorneosBodyState extends State<TorneosBody> {
     }
   }
 
+  /// Formatea una fecha ISO 8601 en `dd/MM/yyyy HH:mm`.
+  /// Si el parseo falla, devuelve la cadena original.
   static String? _formatDate(String? raw) {
     if (raw == null) return null;
     final trimmed = raw.trim();
@@ -144,8 +156,6 @@ class _TorneosBodyState extends State<TorneosBody> {
 
     TorneosRefresh.instance.tick.addListener(_refreshListener);
   }
-
-  // (Eliminado: método dispose duplicado)
 
   @override
   Widget build(BuildContext context) {
@@ -393,6 +403,7 @@ class _TorneosBodyState extends State<TorneosBody> {
                         final cardBg = colors.primary;
                         final onCard = colors.onPrimary;
 
+                        /// Caja decorativa para una característica del torneo (estado, fechas, etc.)
                         Widget featureBox(String text) {
                           return Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -553,6 +564,9 @@ class _TorneosBodyState extends State<TorneosBody> {
   }
 }
 
+/// Pantalla de ejemplo que embebe [TorneosBody] en un Scaffold.
+///
+/// Puede usarse para pruebas o como punto de entrada independiente.
 class TorneosScreenExample extends StatefulWidget {
   const TorneosScreenExample({super.key});
 

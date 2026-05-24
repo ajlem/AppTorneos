@@ -1,3 +1,13 @@
+/**
+ * Controlador de Usuarios
+ * ======================
+ * Maneja las peticiones HTTP relacionadas con usuarios: CRUD, calendario,
+ * autenticación, gestión de perfil e imágenes.
+ *
+ * TO-DO / MEJORABLE / REVIEW: Algunas funciones contienen consultas SQL directas a la base de datos,
+ * lo cual rompe la separación de responsabilidades (controlador vs servicio).
+ */
+
 const usuariosService = require("../services/usuarios.service");
 const {
   ok,
@@ -12,6 +22,13 @@ const path = require("path");
 const fs = require("fs");
 const { pool } = require("../db/pool");
 
+/**
+ * Parsea una fecha en formato YYYY-MM-DD o devuelve null si está vacía.
+ * Lanza AppError si el formato no es válido.
+ * @param {*} value - Valor recibido.
+ * @param {string} fieldName - Nombre del campo (para mensajes de error).
+ * @returns {string|null}
+ */
 const parseDateYmdOrNull = (value, fieldName) => {
   if (value === undefined || value === null || value === "") {
     return null;
@@ -28,6 +45,14 @@ const parseDateYmdOrNull = (value, fieldName) => {
   return value;
 };
 
+// -------------------------------------------
+// CRUD Básico
+// -------------------------------------------
+
+/**
+ * Lista usuarios con paginación y filtros opcionales.
+ * Solo permite uno de los filtros: q (búsqueda general), email o username.
+ */
 const listUsuarios = asyncHandler(async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
   const { q, email, username } = req.query;
@@ -47,6 +72,9 @@ const listUsuarios = asyncHandler(async (req, res) => {
   ok(res, data, { limit, offset, count: data.length });
 });
 
+/**
+ * Obtiene un usuario por su ID.
+ */
 const getUsuarioById = asyncHandler(async (req, res) => {
   const idUsuario = parsePositiveInt(req.params.id, "id");
   const data = await usuariosService.getUsuarioById(idUsuario);
@@ -58,12 +86,18 @@ const getUsuarioById = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Crea un nuevo usuario. Requiere correo, nombre_usuario y password.
+ */
 const createUsuario = asyncHandler(async (req, res) => {
   requireFields(req.body, ["correo", "nombre_usuario", "password"]);
   const data = await usuariosService.createUsuario(req.body);
   created(res, data);
 });
 
+/**
+ * Actualiza un usuario por ID. Solo se modifican los campos enviados.
+ */
 const updateUsuario = asyncHandler(async (req, res) => {
   const idUsuario = parsePositiveInt(req.params.id, "id");
   const data = await usuariosService.updateUsuario(idUsuario, req.body || {});
@@ -75,6 +109,9 @@ const updateUsuario = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Elimina un usuario por ID.
+ */
 const deleteUsuario = asyncHandler(async (req, res) => {
   const idUsuario = parsePositiveInt(req.params.id, "id");
   const deleted = await usuariosService.deleteUsuario(idUsuario);
@@ -86,7 +123,14 @@ const deleteUsuario = asyncHandler(async (req, res) => {
   ok(res, { deleted: true });
 });
 
-// Calendario de partidos del usuario (por equipos actuales)
+// -------------------------------------------
+// Calendario del usuario
+// -------------------------------------------
+
+/**
+ * Devuelve el calendario de partidos del usuario basado en los equipos actuales.
+ * Filtros opcionales: desde, hasta (fecha) y estado.
+ */
 const getCalendarioUsuario = asyncHandler(async (req, res) => {
   const idUsuario = parsePositiveInt(req.params.idUsuario, "idUsuario");
   const { limit, offset } = parsePagination(req.query);
@@ -117,15 +161,24 @@ const getCalendarioUsuario = asyncHandler(async (req, res) => {
   );
 });
 
-// Registro de usuario (alias de createUsuario, pero ruta /register)
+// -------------------------------------------
+// Autenticación y registro
+// -------------------------------------------
+
+/**
+ * Registro de usuario (alias de createUsuario, pero ruta /register).
+ */
 const registerUsuario = asyncHandler(async (req, res) => {
   requireFields(req.body, ["correo", "nombre_usuario", "password"]);
   const data = await usuariosService.createUsuario(req.body);
   created(res, data);
 });
 
-// Login de usuario con JWT
-const jwt = require("jsonwebtoken");
+/**
+ * Inicio de sesión: devuelve datos del usuario y un token JWT.
+ * La generación del token se hace directamente en el controlador.
+ */
+const jwt = require("jsonwebtoken"); // Importación en medio del archivo (debería estar al inicio)
 const JWT_SECRET = process.env.JWT_SECRET || "supersecreto";
 
 const loginUsuario = asyncHandler(async (req, res) => {
@@ -143,19 +196,26 @@ const loginUsuario = asyncHandler(async (req, res) => {
   ok(res, { usuario: data, token });
 });
 
-// Dev: Devuelve todos los datos del usuario autenticado
+/**
+ * Endpoint temporal de desarrollo: devuelve todos los datos del usuario autenticado.
+ * Pendiente de eliminación.
+ */
 const pruebajwteliminarluego = asyncHandler(async (req, res) => {
   const userId = req.user.id_usuario;
   const data = await usuariosService.getUsuarioById(userId);
   if (!data) {
     throw new AppError(404, "Usuario no encontrado");
   }
-  // También podrías devolver la contraseña hasheada si está en el modelo
-  // pero getUsuarioById no la devuelve, así que puedes ajustarlo si lo necesitas
   ok(res, data);
 });
 
-// Producción: Cambiar contraseña del usuario autenticado
+// -------------------------------------------
+// Gestión de perfil del usuario autenticado
+// -------------------------------------------
+
+/**
+ * Cambia la contraseña del usuario autenticado.
+ */
 const modifyPsswd = asyncHandler(async (req, res) => {
   requireFields(req.body, ["password"]);
   const userId = req.user.id_usuario;
@@ -166,12 +226,17 @@ const modifyPsswd = asyncHandler(async (req, res) => {
   ok(res, { updated: true });
 });
 
-// Devuelve la imagen de perfil del usuario (o default.jpg)
-const PROFILE_PICS_DIR = "/workspace/back/public/profile_pics";
+/**
+ * Ruta para obtener la imagen de perfil del usuario (por idUsuario).
+ * Si no tiene imagen personalizada o no existe, devuelve default.jpg.
+ * ***** ALERTA: contiene consulta SQL directa y lógica de archivos *****
+ */
+const PROFILE_PICS_DIR = "/workspace/back/public/profile_pics"; // Ruta hardcodeada
 
 const getUsuarioProfilePic = async (req, res, next) => {
   try {
     const { idUsuario } = req.params;
+    // Consulta directa a la BD (debería estar en el servicio)
     const result = await pool.query(
       "SELECT fotoperfil FROM usuario WHERE id_usuario = $1",
       [idUsuario]
@@ -199,7 +264,10 @@ const getUsuarioProfilePic = async (req, res, next) => {
   }
 };
 
-// Actualiza todos los datos del usuario autenticado excepto id_usuario
+/**
+ * Actualiza los datos del usuario autenticado (excepto id_usuario).
+ * ***** ALERTA: contiene lógica SQL directa y mezcla de responsabilidades *****
+ */
 const updateMe = asyncHandler(async (req, res) => {
   const idUsuario = req.user.id_usuario;
   // Solo permitir campos válidos
@@ -222,6 +290,7 @@ const updateMe = asyncHandler(async (req, res) => {
   if (payload.fechanacimiento) {
     payload.fechanacimiento = parseDateYmdOrNull(payload.fechanacimiento, "fechanacimiento");
   }
+  // Consulta SQL directa con COALESCE para actualizar solo campos enviados
   const data = await pool.query(
     `UPDATE usuario SET
       correo = COALESCE($1, correo),
@@ -250,7 +319,14 @@ const updateMe = asyncHandler(async (req, res) => {
   ok(res, data.rows[0]);
 });
 
-// Subida de foto de perfil
+// -------------------------------------------
+// Gestión de imagen de perfil del usuario autenticado
+// -------------------------------------------
+
+/**
+ * Sube una nueva foto de perfil y actualiza el campo fotoperfil en la BD.
+ * ***** ALERTA: consulta SQL directa *****
+ */
 const uploadProfilePic = asyncHandler(async (req, res) => {
   const idUsuario = req.user.id_usuario;
   if (!req.file) {
@@ -265,7 +341,11 @@ const uploadProfilePic = asyncHandler(async (req, res) => {
   ok(res, { updated: true, fotoperfil: filename });
 });
 
-// Permite eliminar la foto de perfil (deja fotoperfil en NULL)
+/**
+ * Elimina la foto de perfil: borra el archivo físico (si no es default.jpg)
+ * y pone el campo fotoperfil a NULL.
+ * ***** ALERTA: consultas SQL directas y manejo de archivos en controlador *****
+ */
 const deleteProfilePic = asyncHandler(async (req, res) => {
   const idUsuario = req.user.id_usuario;
   // Obtener nombre de archivo actual

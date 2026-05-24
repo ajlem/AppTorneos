@@ -1,5 +1,16 @@
+/**
+ * Servicio de Equipos
+ * ===================
+ * Gestiona toda la lógica de negocio y consultas relacionadas con equipos:
+ * CRUD, pertenencia, entrenadores, solicitudes de ingreso, historial ELO e icono.
+ * Utiliza transacciones donde es necesario (creación, decisión de solicitudes).
+ */
+
 const { pool } = require("../db/pool");
 
+/**
+ * Lista equipos con paginación y filtros opcionales por nombre y categoría.
+ */
 const listEquipos = async ({ limit, offset, nombre, categoriaId }) => {
   const values = [limit, offset];
   const filters = [];
@@ -25,10 +36,12 @@ const listEquipos = async ({ limit, offset, nombre, categoriaId }) => {
      LIMIT $1 OFFSET $2`,
     values,
   );
-
   return result.rows;
 };
 
+/**
+ * Obtiene un equipo por su ID, incluyendo el nombre de la categoría.
+ */
 const getEquipoById = async (idEquipo) => {
   const result = await pool.query(
     `SELECT e.id_equipo, e.nombre, e.descripcion, e.elo, e.id_categoria, c.nombre AS categoria_nombre
@@ -37,9 +50,13 @@ const getEquipoById = async (idEquipo) => {
      WHERE e.id_equipo = $1`,
     [idEquipo],
   );
-
   return result.rows[0] || null;
 };
+
+/**
+ * Obtiene el icono del equipo. Si el equipo no tiene icono propio,
+ * puede devolver el icono de su categoría (comportamiento en controlador).
+ */
 const getEquipoIcono = async (idEquipo) => {
   const result = await pool.query(
     `SELECT c.icono, c.icono_bin, c.icono_mime
@@ -48,15 +65,16 @@ const getEquipoIcono = async (idEquipo) => {
        WHERE e.id_equipo = $1`,
     [idEquipo],
   );
-
   return result.rows[0] || null;
 };
 
+/**
+ * Obtiene el historial completo de ELO de un equipo.
+ * Devuelve el equipo con su ELO actual y el listado cronológico de cambios.
+ */
 const getEloHistorialEquipo = async (idEquipo) => {
   const equipo = await getEquipoById(idEquipo);
-  if (!equipo) {
-    return null;
-  }
+  if (!equipo) {return null;}
 
   const historialRes = await pool.query(
     `SELECT id_historial_elo, creado_en, elo_anterior, elo_nuevo, descripcion
@@ -82,6 +100,10 @@ const getEloHistorialEquipo = async (idEquipo) => {
   };
 };
 
+/**
+ * Crea un equipo. Si se proporciona id_usuario, el creador se convierte
+ * automáticamente en miembro y entrenador del equipo (transacción).
+ */
 const createEquipo = async ({
   nombre,
   descripcion,
@@ -102,7 +124,6 @@ const createEquipo = async ({
 
     const idEquipo = result.rows[0].id_equipo;
 
-    // El creador del equipo pasa a ser miembro y entrenador del equipo.
     if (id_usuario !== undefined && id_usuario !== null) {
       await client.query(
         `INSERT INTO pertenece (id_usuario, id_equipo, fecha_inicio, fecha_fin)
@@ -110,7 +131,6 @@ const createEquipo = async ({
          ON CONFLICT (id_usuario, id_equipo, fecha_inicio) DO NOTHING`,
         [id_usuario, idEquipo],
       );
-
       await client.query(
         `INSERT INTO entrenador_equipo (id_usuario, id_equipo, fecha_inicio, fecha_fin)
          VALUES ($1, $2, CURRENT_DATE, NULL)
@@ -129,6 +149,10 @@ const createEquipo = async ({
   }
 };
 
+/**
+ * Actualiza un equipo dinámicamente según los campos enviados en el payload.
+ * Si no hay cambios, retorna el equipo actual.
+ */
 const updateEquipo = async (idEquipo, payload) => {
   const fields = [];
   const values = [];
@@ -137,25 +161,20 @@ const updateEquipo = async (idEquipo, payload) => {
     values.push(payload.nombre);
     fields.push(`nombre = $${values.length}`);
   }
-
   if (payload.descripcion !== undefined) {
     values.push(payload.descripcion);
     fields.push(`descripcion = $${values.length}`);
   }
-
   if (payload.elo !== undefined) {
     values.push(payload.elo);
     fields.push(`elo = $${values.length}`);
   }
-
   if (payload.id_categoria !== undefined) {
     values.push(payload.id_categoria);
     fields.push(`id_categoria = $${values.length}`);
   }
 
-  if (!fields.length) {
-    return getEquipoById(idEquipo);
-  }
+  if (!fields.length) {return getEquipoById(idEquipo);}
 
   values.push(idEquipo);
 
@@ -167,15 +186,14 @@ const updateEquipo = async (idEquipo, payload) => {
     values,
   );
 
-  if (!result.rowCount) {
-    return null;
-  }
-
+  if (!result.rowCount) {return null;}
   return getEquipoById(idEquipo);
 };
 
+/**
+ * Obtiene los equipos activos de un usuario (membresía vigente).
+ */
 const getEquiposByUsuario = async (idUsuario) => {
-  // Devuelve equipos activos del usuario.
   const result = await pool.query(
     `SELECT e.id_equipo, e.nombre, e.descripcion, e.elo, e.id_categoria, c.nombre AS categoria_nombre
      FROM equipo e
@@ -189,6 +207,9 @@ const getEquiposByUsuario = async (idUsuario) => {
   return result.rows;
 };
 
+/**
+ * Verifica si un usuario es entrenador activo de un equipo.
+ */
 const isEntrenadorActivo = async ({ idEquipo, idUsuario }) => {
   const result = await pool.query(
     `SELECT 1
@@ -199,10 +220,13 @@ const isEntrenadorActivo = async ({ idEquipo, idUsuario }) => {
      LIMIT 1`,
     [idEquipo, idUsuario],
   );
-
   return result.rows.length > 0;
 };
 
+/**
+ * Crea una solicitud de ingreso a un equipo.
+ * Si ya existe una pendiente del mismo usuario, retorna la existente.
+ */
 const createSolicitudIngresoEquipo = async ({
   idEquipo,
   idUsuario,
@@ -228,10 +252,12 @@ const createSolicitudIngresoEquipo = async ({
      RETURNING id_solicitud_equipo`,
     [idEquipo, idUsuario, respuesta ? JSON.stringify(respuesta) : null],
   );
-
   return getSolicitudIngresoById(result.rows[0].id_solicitud_equipo);
 };
 
+/**
+ * Lista las solicitudes de ingreso de un equipo, con datos de usuario.
+ */
 const listSolicitudesIngresoEquipo = async ({ idEquipo, estado }) => {
   const values = [idEquipo];
   let whereEstado = "";
@@ -262,10 +288,12 @@ const listSolicitudesIngresoEquipo = async ({ idEquipo, estado }) => {
      ORDER BY se.id_solicitud_equipo DESC`,
     values,
   );
-
   return result.rows;
 };
 
+/**
+ * Lista las solicitudes de ingreso realizadas por un usuario.
+ */
 const listSolicitudesIngresoUsuario = async ({ idUsuario, estado }) => {
   const values = [idUsuario];
   let whereEstado = "";
@@ -293,10 +321,12 @@ const listSolicitudesIngresoUsuario = async ({ idUsuario, estado }) => {
      ORDER BY se.id_solicitud_equipo DESC`,
     values,
   );
-
   return result.rows;
 };
 
+/**
+ * Obtiene una solicitud de ingreso por su ID.
+ */
 const getSolicitudIngresoById = async (idSolicitudEquipo) => {
   const result = await pool.query(
     `SELECT
@@ -317,10 +347,15 @@ const getSolicitudIngresoById = async (idSolicitudEquipo) => {
      WHERE se.id_solicitud_equipo = $1`,
     [idSolicitudEquipo],
   );
-
   return result.rows[0] || null;
 };
 
+/**
+ * Decide (acepta/rechaza) una solicitud de ingreso a equipo.
+ * Solo el entrenador puede hacerlo.
+ * En caso de aceptación, añade al usuario como miembro.
+ * Usa transacción con bloqueo FOR UPDATE para evitar condiciones de carrera.
+ */
 const decideSolicitudIngresoEquipo = async ({
   idSolicitudEquipo,
   aceptar,
@@ -375,6 +410,9 @@ const decideSolicitudIngresoEquipo = async ({
   }
 };
 
+/**
+ * Elimina un equipo (soft delete: solo devuelve si se eliminó).
+ */
 const deleteEquipo = async (idEquipo) => {
   const result = await pool.query(
     `DELETE FROM equipo
@@ -382,7 +420,6 @@ const deleteEquipo = async (idEquipo) => {
      RETURNING id_equipo`,
     [idEquipo],
   );
-
   return Boolean(result.rowCount);
 };
 

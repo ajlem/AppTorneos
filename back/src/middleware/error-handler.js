@@ -1,3 +1,12 @@
+/**
+ * Manejador de errores global de Express
+ * ======================================
+ * Captura cualquier error lanzado en la cadena de middleware/controladores.
+ * Si es una instancia de AppError, devuelve su código y mensaje.
+ * Si es un error de base de datos, intenta mapearlo a un AppError.
+ * En caso contrario, devuelve un 500 genérico.
+ */
+
 const { AppError, mapDatabaseError } = require("../utils/errors");
 
 const errorHandler = (error, _req, res, _next) => {

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:front/features/equipos/data/equipos_api.dart';
 import 'package:front/features/equipos/domain/equipo.dart';
@@ -7,7 +6,10 @@ import 'package:front/features/torneos/domain/torneo_formulario.dart';
 import 'package:front/peticion/api_config.dart';
 import 'package:front/state/jwt_storage.dart';
 
-
+/// Pantalla para solicitar unirse a un torneo con un equipo.
+///
+/// Muestra un selector de equipo, y si el torneo tiene un formulario
+/// de inscripción, lo renderiza para que el usuario responda las preguntas.
 class UnirseTorneoScreen extends StatefulWidget {
   final int idTorneo;
   const UnirseTorneoScreen({Key? key, required this.idTorneo}) : super(key: key);
@@ -15,7 +17,6 @@ class UnirseTorneoScreen extends StatefulWidget {
   @override
   State<UnirseTorneoScreen> createState() => _UnirseTorneoScreenState();
 }
-
 
 class _UnirseTorneoScreenState extends State<UnirseTorneoScreen> {
   List<Equipo> _equipos = [];
@@ -31,6 +32,7 @@ class _UnirseTorneoScreenState extends State<UnirseTorneoScreen> {
     _loadData();
   }
 
+  /// Carga los datos necesarios: usuario actual, sus equipos y el formulario del torneo.
   Future<void> _loadData() async {
     setState(() {
       _loading = true;
@@ -54,11 +56,11 @@ class _UnirseTorneoScreenState extends State<UnirseTorneoScreen> {
         });
         return;
       }
-      // Obtener equipos
+      // Obtener equipos del usuario
       final equiposApi = EquiposApi(baseUrl: ApiConfig.baseUrl);
       final equiposResp = await equiposApi.getEquiposByUsuario(idUsuario);
       final equipos = equiposResp.data;
-      // Obtener formulario
+      // Obtener formulario del torneo
       final torneosApi = TorneosApi(baseUrl: ApiConfig.baseUrl);
       final formulario = await torneosApi.getFormularioTorneo(widget.idTorneo);
       setState(() {
@@ -77,6 +79,7 @@ class _UnirseTorneoScreenState extends State<UnirseTorneoScreen> {
     }
   }
 
+  /// Construye dinámicamente los campos del formulario según las preguntas definidas.
   Widget _buildFormulario() {
     final form = _formulario?.formulario;
     if (form == null || (form is Map && (form['preguntas'] == null || (form['preguntas'] as List).isEmpty))) {
@@ -88,7 +91,7 @@ class _UnirseTorneoScreenState extends State<UnirseTorneoScreen> {
       final pregunta = preguntas[i] as Map<String, dynamic>;
       final tipo = pregunta['tipo'];
       final label = pregunta['label'] ?? 'Pregunta';
-      final key = 'q${i + 1}';
+      final key = 'q${i + 1}'; // identificador único para cada respuesta
       if (tipo == 'texto') {
         fields.add(
           Padding(
@@ -118,6 +121,10 @@ class _UnirseTorneoScreenState extends State<UnirseTorneoScreen> {
     return Column(children: fields);
   }
 
+  /// Envía la solicitud de participación al backend.
+  ///
+  /// Valida que haya un equipo seleccionado, construye el payload con
+  /// las respuestas del formulario (si las hay) y navega hacia atrás en caso de éxito.
   Future<void> _enviarSolicitud() async {
     if (_equipoSeleccionado == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Selecciona un equipo')));

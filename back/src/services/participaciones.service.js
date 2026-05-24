@@ -1,7 +1,31 @@
+/**
+ * Servicio de Participaciones
+ * ===========================
+ * Gestiona las operaciones de base de datos y lógica de negocio para las
+ * participaciones de equipos en torneos.
+ *
+ * Incluye:
+ *  - CRUD de participaciones
+ *  - Verificación de conflictos de usuarios entre equipos del mismo torneo
+ *  - Eliminación de participaciones con consecuencias sobre los partidos
+ *  - Solicitudes de ingreso a torneo y su decisión (aceptar/rechazar)
+ *  - Envío de notificaciones al organizador del torneo
+ *
+ * Depende de notificaciones.service.js y partidos.service.js.
+ */
+
 const { pool } = require("../db/pool");
 const notificacionesService = require('./notificaciones.service');
 const partidosService = require('./partidos.service');
 
+// ---------------------------------------------------------------------------
+// CRUD básico de participaciones
+// ---------------------------------------------------------------------------
+
+/**
+ * Lista participaciones con paginación.
+ * Filtros opcionales: torneoId, equipoId, estado.
+ */
 const listParticipaciones = async ({
   limit,
   offset,
@@ -52,6 +76,9 @@ const listParticipaciones = async ({
   return result.rows;
 };
 
+/**
+ * Obtiene una participación por su ID.
+ */
 const getParticipacionById = async (idParticipacionEquipo) => {
   const result = await pool.query(
     `SELECT
@@ -74,6 +101,9 @@ const getParticipacionById = async (idParticipacionEquipo) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Crea una participación simple (sin notificación ni validación de conflictos).
+ */
 const createParticipacion = async ({
   id_torneo,
   id_equipo,
@@ -97,6 +127,10 @@ const createParticipacion = async ({
   return getParticipacionById(result.rows[0].id_participacion_equipo);
 };
 
+/**
+ * Actualiza una participación dinámicamente según los campos enviados en el payload.
+ * Si no se envían campos, retorna la participación actual.
+ */
 const updateParticipacion = async (idParticipacionEquipo, payload) => {
   const mapping = {
     id_torneo: "id_torneo",
@@ -141,6 +175,9 @@ const updateParticipacion = async (idParticipacionEquipo, payload) => {
   return getParticipacionById(idParticipacionEquipo);
 };
 
+/**
+ * Elimina una participación (borrado físico simple, sin consecuencias en partidos).
+ */
 const deleteParticipacion = async (idParticipacionEquipo) => {
   const result = await pool.query(
     `DELETE FROM participacion_torneo_equipo
@@ -152,11 +189,16 @@ const deleteParticipacion = async (idParticipacionEquipo) => {
   return Boolean(result.rowCount);
 };
 
-// Elimina una participacion y aplica consecuencias en los partidos del torneo.
-// - Borra las filas de participacion_partido correspondientes
-// - Si un partido queda con 0 participantes: borra el partido
-// - Si un partido queda con 1 participante en torneo de eliminacion directa: se marca como ganador
-// - Para "Eliminación por serie": solo cancela si quedan menos equipos que los que clasifican
+// ---------------------------------------------------------------------------
+// Utilidades para normas y conflictos
+// ---------------------------------------------------------------------------
+
+/**
+ * Parsea una cadena de configuración de norma de puntuación en formato
+ * "clave=valor;clave:valor,..." y devuelve un objeto con las claves y valores.
+ *
+ * Se usa tanto para normas de liga como para parámetros de eliminación.
+ */
 const parseNormaConfig = (norma) => {
   if (!norma || typeof norma !== "string") return {};
   const config = {};
@@ -175,8 +217,14 @@ const parseNormaConfig = (norma) => {
   return config;
 };
 
-// Verifica si algún usuario del equipo ya participa en el torneo (con otro equipo)
-// Retorna: { hayConflicto: boolean, conflictos: Array<{id_usuario, nombre_usuario, equipos_en_torneo: Array}> }
+/**
+ * Verifica si algún usuario del equipo ya participa en el torneo con otro equipo.
+ *
+ * @param {number} idTorneo
+ * @param {number} idEquipo
+ * @param {object|null} queryClient - Cliente de BD opcional (para transacciones)
+ * @returns {Object} { hayConflicto: boolean, conflictos: Array }
+ */
 const verificarConflictosUsuariosEnTorneo = async (idTorneo, idEquipo, queryClient = null) => {
   const client = queryClient || pool;
 
@@ -244,6 +292,23 @@ const verificarConflictosUsuariosEnTorneo = async (idTorneo, idEquipo, queryClie
   };
 };
 
+// ---------------------------------------------------------------------------
+// Eliminación de participación con consecuencias en partidos
+// ---------------------------------------------------------------------------
+
+/**
+ * Elimina una participación y gestiona las consecuencias en los partidos del torneo:
+ *
+ * - Borra las filas de participacion_partido correspondientes.
+ * - Si un partido queda con 0 participantes: se cancela.
+ * - En Eliminación directa: si queda 1 participante, se marca como ganador y avanza de ronda.
+ * - En Eliminación por serie: solo se cancela si quedan menos equipos de los que clasifican;
+ *   en ese caso, avanzan todos los restantes.
+ * - Recalcula la clasificación en torneos de tipo Liga.
+ * - Recalcula las predicciones de los partidos que sigan activos.
+ *
+ * @returns {Object|null} Resultado con los partidos eliminados, avanzados y predicciones.
+ */
 const deleteParticipacionAndConsequences = async (idParticipacionEquipo) => {
   const client = await pool.connect();
   const partidosEliminados = [];
@@ -287,6 +352,9 @@ const deleteParticipacionAndConsequences = async (idParticipacionEquipo) => {
       normaConfig.clasifican_por_serie || normaConfig.clasificados_por_serie || Math.ceil(participantesPorPartido / 2)
     );
 
+    /**
+     * Función auxiliar para cancelar un partido dentro de la transacción.
+     */
     const cancelarPartido = async (idPartido, ganadorIdParticipacionEquipo = null) => {
       await client.query(
         `UPDATE partido
@@ -447,6 +515,13 @@ const deleteParticipacionAndConsequences = async (idParticipacionEquipo) => {
   }
 };
 
+// ---------------------------------------------------------------------------
+// Solicitudes de participación por torneo
+// ---------------------------------------------------------------------------
+
+/**
+ * Lista las solicitudes de participación de un torneo, con filtro opcional por estado.
+ */
 const listSolicitudesByTorneo = async ({ idTorneo, estado }) => {
   const values = [idTorneo];
   let whereEstado = "";
@@ -479,7 +554,8 @@ const listSolicitudesByTorneo = async ({ idTorneo, estado }) => {
   return result.rows;
 };
 
-/*const createSolicitudByTorneo = async ({ idTorneo, idEquipo, respuesta }) => {
+/* Versión anterior de createSolicitudByTorneo (sin validación de conflictos ni notificación):
+const createSolicitudByTorneo = async ({ idTorneo, idEquipo, respuesta }) => {
   const result = await pool.query(
     `INSERT INTO participacion_torneo_equipo (id_torneo, id_equipo, respuesta, estado, puntuacion)
      VALUES ($1, $2, $3::jsonb, 'pendiente', 0)
@@ -488,8 +564,21 @@ const listSolicitudesByTorneo = async ({ idTorneo, estado }) => {
   );
 
   return getParticipacionById(result.rows[0].id_participacion_equipo);
-};*/
+};
+*/
 
+/**
+ * Crea una solicitud de participación en un torneo por parte de un equipo.
+ *
+ * Realiza las siguientes acciones dentro de una transacción:
+ * 1. Verifica si hay conflictos de usuarios (jugadores que ya están en el torneo con otro equipo).
+ * 2. Inserta la solicitud con estado "pendiente".
+ * 3. Notifica al organizador del torneo, incluyendo advertencias si se detectaron conflictos.
+ *
+ * Los conflictos no impiden la creación de la solicitud; solo se informa al organizador.
+ *
+ * @returns {Object} La participación creada junto con la propiedad `conflictosDetectados`.
+ */
 const createSolicitudByTorneo = async ({ idTorneo, idEquipo, respuesta }) => {
   // Iniciar transacción (opcional pero recomendado)
   const client = await pool.connect();
@@ -565,7 +654,16 @@ const createSolicitudByTorneo = async ({ idTorneo, idEquipo, respuesta }) => {
   }
 };
 
-
+/**
+ * Decide (acepta o rechaza) una solicitud de participación en un torneo.
+ *
+ * - Si se rechaza: cambia el estado a "eliminado" y termina.
+ * - Si se acepta: valida que no existan conflictos de usuarios (un mismo usuario
+ *   participando en el torneo con varios equipos). Si hay conflictos, lanza un error.
+ *   Si no hay conflictos, cambia el estado a "jugando".
+ *
+ * Ambas operaciones usan transacción.
+ */
 const decideSolicitud = async ({ idParticipacionEquipo, aceptar }) => {
   if (!aceptar) {
     // Rechazar solicitud: solo cambiar estado

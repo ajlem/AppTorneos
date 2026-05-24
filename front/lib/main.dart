@@ -3,12 +3,21 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:front/screens/main_shell/main_shell.dart';
 import 'package:front/state/theme_state.dart';
 
+/// Punto de entrada de la aplicación Flutter.
+/// Configura los temas claro y oscuro, carga el tema guardado y lanza el widget principal.
+
+/// Inicializa la aplicación: asegura los bindings de Flutter, carga el tema
+/// persistido y ejecuta [MyApp].
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ThemeState.loadTheme();
   runApp(const MyApp());
 }
 
+/// Widget raíz de la aplicación "Torneando".
+///
+/// Escucha el estado global del tema a través de [ThemeState] y construye
+/// una [MaterialApp] con los temas claro y oscuro definidos manualmente.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -28,6 +37,10 @@ class MyApp extends StatelessWidget {
     );
   }
 
+  /// Construye el tema claro de la aplicación.
+  ///
+  /// Utiliza un [ColorScheme] generado a partir de un color semilla y aplica
+  /// estilos personalizados a los componentes principales.
   ThemeData _buildLightTheme() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF0F5A75),
@@ -55,6 +68,10 @@ class MyApp extends StatelessWidget {
     );
   }
 
+  /// Construye el tema oscuro de la aplicación.
+  ///
+  /// Similar al tema claro pero con [Brightness.dark] y colores adaptados,
+  /// incluyendo el color del texto forzado a blanco para garantizar legibilidad.
   ThemeData _buildDarkTheme() {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF4BC2D7),
@@ -86,6 +103,9 @@ class MyApp extends StatelessWidget {
     );
   }
 
+  /// Configura el tema de los campos de entrada ([InputDecoration]).
+  ///
+  /// Define bordes redondeados, colores según el [colorScheme] y padding estándar.
   InputDecorationTheme _buildInputDecorationTheme(ColorScheme colorScheme) {
     return InputDecorationTheme(
       filled: true,
@@ -107,6 +127,9 @@ class MyApp extends StatelessWidget {
     );
   }
 
+  /// Configura el estilo de los botones elevados ([ElevatedButton]).
+  ///
+  /// Usa colores primarios, bordes redondeados y un texto seminegrita con espaciado.
   ElevatedButtonThemeData _buildElevatedButtonTheme(ColorScheme colorScheme) {
     return ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
@@ -122,6 +145,9 @@ class MyApp extends StatelessWidget {
     );
   }
 
+  /// Configura el tema de las tarjetas ([Card]).
+  ///
+  /// Sin sombra, fondo translúcido y un borde sutil.
   CardThemeData _buildCardTheme(ColorScheme colorScheme) {
     return CardThemeData(
       elevation: 0,
@@ -133,6 +159,9 @@ class MyApp extends StatelessWidget {
     );
   }
 
+  /// Configura el tema de los [SnackBar].
+  ///
+  /// Comportamiento flotante, fondo inverso y texto en color de contraste.
   SnackBarThemeData _buildSnackBarTheme(ColorScheme colorScheme) {
     return SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

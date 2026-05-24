@@ -1,11 +1,26 @@
+/**
+ * Controlador de Invitaciones
+ * ===========================
+ * Maneja la creación y gestión de invitaciones (genéricas, de árbitro a torneo,
+ * de jugador a equipo) y su aceptación/rechazo.
+ *
+ * Cada creación de invitación genera automáticamente una notificación asociada.
+ */
+
 const invitacionesService = require("../services/invitaciones.service");
 const notificacionesService = require("../services/notificaciones.service");
 const { ok, created, asyncHandler, parsePositiveInt, requireFields } = require("../utils/http");
 const { AppError } = require("../utils/errors");
 
+/**
+ * Crea una invitación genérica y la notificación correspondiente.
+ * Requiere: tipo, id_usuario_invitado, id_usuario_invitador.
+ * Opcionales: titulo, mensaje, datos (para personalizar la notificación).
+ */
 const crearInvitacion = asyncHandler(async (req, res) => {
   requireFields(req.body, ["tipo", "id_usuario_invitado", "id_usuario_invitador"]);
   const invitacion = await invitacionesService.crearInvitacion(req.body);
+  // Se crea la notificación asociada automáticamente
   await notificacionesService.crearNotificacion({
     id_usuario_destino: req.body.id_usuario_invitado,
     tipo: req.body.tipo,
@@ -16,13 +31,22 @@ const crearInvitacion = asyncHandler(async (req, res) => {
   created(res, invitacion);
 });
 
-// Consultar invitaciones pendientes por id_usuario_invitado
+/**
+ * Obtiene las invitaciones pendientes para un usuario específico.
+ * El ID de usuario se toma de los parámetros de la URL (idUsuario).
+ *
+ * MEJORABLE (AUTH): No verifica que el usuario autenticado sea el mismo que solicita la consulta.
+ */
 const obtenerPendientesPorUsuario = asyncHandler(async (req, res) => {
   const id_usuario_invitado = parsePositiveInt(req.params.idUsuario, "idUsuario");
   const invitaciones = await invitacionesService.obtenerInvitacionesPendientesPorUsuario(id_usuario_invitado);
   ok(res, invitaciones);
 });
 
+/**
+ * Acepta una invitación por su ID.
+ * MEJORABLE (AUTH): No verifica que el usuario autenticado sea el destinatario de la invitación.
+ */
 const aceptarInvitacion = asyncHandler(async (req, res) => {
   const idInvitacion = parsePositiveInt(req.params.idInvitacion, "idInvitacion");
   const invitacion = await invitacionesService.aceptarInvitacion(idInvitacion);
@@ -30,6 +54,10 @@ const aceptarInvitacion = asyncHandler(async (req, res) => {
   ok(res, invitacion);
 });
 
+/**
+ * Rechaza una invitación por su ID.
+ * MEJORABLE (AUTH): No verifica que el usuario autenticado sea el destinatario de la invitación.
+ */
 const rechazarInvitacion = asyncHandler(async (req, res) => {
   const idInvitacion = parsePositiveInt(req.params.idInvitacion, "idInvitacion");
   const invitacion = await invitacionesService.rechazarInvitacion(idInvitacion);
@@ -37,7 +65,15 @@ const rechazarInvitacion = asyncHandler(async (req, res) => {
   ok(res, invitacion);
 });
 
-// Invitación específica: árbitro a torneo
+// -------------------------------------------
+// Invitaciones específicas (atajos con defaults)
+// -------------------------------------------
+
+/**
+ * Invitación específica para árbitro de un torneo.
+ * Fija tipo = "arbitro_torneo" y construye el objeto para el servicio.
+ * Luego genera la notificación correspondiente.
+ */
 const invitarArbitro = asyncHandler(async (req, res) => {
   requireFields(req.body, ["id_torneo", "id_usuario_invitado", "id_usuario_invitador"]);
   const body = {
@@ -60,7 +96,11 @@ const invitarArbitro = asyncHandler(async (req, res) => {
   created(res, invitacion);
 });
 
-// Invitación específica: jugador a equipo
+/**
+ * Invitación específica para unirse a un equipo.
+ * Fija tipo = "jugador_equipo" y construye el objeto para el servicio.
+ * Luego genera la notificación correspondiente.
+ */
 const invitarJugadorEquipo = asyncHandler(async (req, res) => {
   requireFields(req.body, ["id_equipo", "id_usuario_invitado", "id_usuario_invitador"]);
   const body = {

@@ -1,13 +1,27 @@
+/**
+ * Servicio de Home
+ * ===============
+ * Proporciona los datos para la página de inicio:
+ * estadísticas generales, categorías aleatorias y torneos próximos o en curso.
+ */
+
 const { pool } = require("../db/pool");
 
 const DEFAULT_CATEGORY_COUNT = 6;
 const DEFAULT_TOURNAMENT_COUNT = 5;
 
+/**
+ * Añade la URL del icono a una categoría.
+ */
 const withIconUrl = (categoria) => ({
   ...categoria,
   icono_url: `/api/v1/categorias/${categoria.id_categoria}/icono`,
 });
 
+/**
+ * Obtiene la vista general del home.
+ * Ejecuta 3 consultas en paralelo: stats, categorías aleatorias y torneos destacados.
+ */
 const getHomeOverview = async ({
   categoriasLimit = DEFAULT_CATEGORY_COUNT,
   torneosLimit = DEFAULT_TOURNAMENT_COUNT,
@@ -72,9 +86,9 @@ const getHomeOverview = async ({
 
   return {
     hero: {
-      title: "Ready for the next challenge?",
+      title: "List@ para el siguiente reto?",
       subtitle:
-        "Explora categorías vivas, sigue los torneos que vienen y entra al siguiente reto sin perder el ritmo.",
+        "Explora categorías, sigue los torneos que vienen y entra al siguiente reto sin perder el ritmo.",
     },
     stats: {
       totalCategorias: Number(stats.total_categorias || 0),

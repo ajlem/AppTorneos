@@ -1,7 +1,15 @@
+/**
+ * Rutas de Invitaciones
+ * =====================
+ * Permite crear invitaciones genéricas, de árbitro a torneo, de jugador a equipo,
+ * consultar pendientes y aceptar/rechazar.
+ *
+ * MEJORABLE (AUTH): Ninguna ruta está protegida con autenticación.
+ */
+
 const express = require("express");
 const controller = require("../controllers/invitaciones.controller");
 const router = express.Router();
-
 
 // Crear invitación general
 router.post("/", controller.crearInvitacion);

@@ -1,5 +1,13 @@
-const equiposService = require("../services/equipos.service");
+/**
+ * Controlador de Equipos
+ * ======================
+ * Gestiona las peticiones HTTP relacionadas con equipos: CRUD, icono,
+ * historial de Elo, solicitudes de ingreso y gestión de miembros.
+ *
+ * Incluye lógica de archivos y autorización por entrenador.
+ */
 
+const equiposService = require("../services/equipos.service");
 const {
   ok,
   created,
@@ -11,31 +19,49 @@ const {
 const { AppError } = require("../utils/errors");
 const fs = require("fs");
 const path = require("path");
+// Configuración de iconos (directorio e icono por defecto)
 const {
   EQUIPO_ICONS_DIR,
   DEFAULT_EQUIPO_ICON,
 } = require("../middleware/upload-equipo-icon");
 
+/**
+ * Añade al objeto equipo la URL pública de su icono.
+ */
 const withIconUrl = (equipo) => {
   if (!equipo) {
     return equipo;
   }
-
   return {
     ...equipo,
     icono_url: `/api/v1/equipos/${equipo.id_equipo}/icono`,
   };
 };
 
+// -------------------------------------------
+// Icono del equipo
+// -------------------------------------------
+
+/**
+ * Sirve el icono de un equipo.
+ * Prioridad:
+ *  1. Imagen almacenada en binario (icono_bin) en BD.
+ *  2. Archivo físico (campo icono con nombre de archivo).
+ *  3. Icono por defecto (DEFAULT_EQUIPO_ICON).
+ *
+ * (MEJORABLE:  Uso de fs síncrono en las comprobaciones de existencia.)
+ */
 const getEquipoIcono = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.id, "id");
   const icono = await equiposService.getEquipoIcono(idEquipo);
 
+  // Caso 1: icono binario
   if (icono?.icono_bin) {
     const mime = icono.icono_mime || "application/octet-stream";
     return res.type(mime).send(icono.icono_bin);
   }
 
+  // Caso 2: archivo físico
   if (icono?.icono) {
     const imgPath = path.join(EQUIPO_ICONS_DIR, icono.icono);
     if (fs.existsSync(imgPath)) {
@@ -43,6 +69,7 @@ const getEquipoIcono = asyncHandler(async (req, res) => {
     }
   }
 
+  // Caso 3: fallback a icono por defecto
   const fallbackPath = path.join(EQUIPO_ICONS_DIR, DEFAULT_EQUIPO_ICON);
   if (!fs.existsSync(fallbackPath)) {
     return res
@@ -53,6 +80,13 @@ const getEquipoIcono = asyncHandler(async (req, res) => {
   return res.sendFile(fallbackPath);
 });
 
+// -------------------------------------------
+// CRUD de equipos
+// -------------------------------------------
+
+/**
+ * Lista equipos con paginación. Filtros opcionales: nombre, categoriaId.
+ */
 const listEquipos = asyncHandler(async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
   const data = await equiposService.listEquipos({
@@ -66,6 +100,9 @@ const listEquipos = asyncHandler(async (req, res) => {
   ok(res, enriched, { limit, offset, count: enriched.length });
 });
 
+/**
+ * Obtiene un equipo por su ID, enriqueciéndolo con la URL del icono.
+ */
 const getEquipoById = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.id, "id");
   const data = await equiposService.getEquipoById(idEquipo);
@@ -77,6 +114,9 @@ const getEquipoById = asyncHandler(async (req, res) => {
   ok(res, withIconUrl(data));
 });
 
+/**
+ * Obtiene el historial de Elo de un equipo.
+ */
 const getEloHistorialEquipo = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.idEquipo, "idEquipo");
   const data = await equiposService.getEloHistorialEquipo(idEquipo);
@@ -88,6 +128,14 @@ const getEloHistorialEquipo = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Crea un nuevo equipo.
+ * Requiere nombre e id_categoria. El usuario puede venir del cuerpo.
+ * Si se sube un icono, lo asigna. En caso de error, elimina el archivo.
+ *
+ * MEJORABLE (AUTH): El id_usuario se toma de req.body en lugar del token de autenticación,
+ * lo que permite suplantación. Además, se usa fs síncrono en la limpieza.
+ */
 const createEquipo = asyncHandler(async (req, res) => {
   requireFields(req.body, ["nombre", "id_categoria"]);
   const payload = {
@@ -95,6 +143,7 @@ const createEquipo = asyncHandler(async (req, res) => {
     id_categoria: parsePositiveInt(req.body.id_categoria, "id_categoria"),
   };
 
+  // Si se envía id_usuario, se permite (posible agujero de seguridad)
   if (req.body.id_usuario !== undefined && req.body.id_usuario !== null) {
     payload.id_usuario = parsePositiveInt(req.body.id_usuario, "id_usuario");
   }
@@ -115,6 +164,9 @@ const createEquipo = asyncHandler(async (req, res) => {
   created(res, withIconUrl(data));
 });
 
+/**
+ * Actualiza un equipo sin verificación de autorización.
+ */
 const updateEquipo = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.id, "id");
   const data = await equiposService.updateEquipo(idEquipo, req.body || {});
@@ -126,6 +178,9 @@ const updateEquipo = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Elimina un equipo sin verificación de autorización.
+ */
 const deleteEquipo = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.id, "id");
   const deleted = await equiposService.deleteEquipo(idEquipo);
@@ -137,12 +192,24 @@ const deleteEquipo = asyncHandler(async (req, res) => {
   ok(res, { deleted: true });
 });
 
+/**
+ * Obtiene los equipos de un usuario (por ID en URL).
+ * MEJORABLE (AUTH): No comprueba que el usuario autenticado coincida con el solicitado.
+ */
 const getEquiposByUsuario = asyncHandler(async (req, res) => {
   const idUsuario = parsePositiveInt(req.params.idUsuario, "idUsuario");
   const data = await equiposService.getEquiposByUsuario(idUsuario);
   ok(res, data);
 });
 
+// -------------------------------------------
+// Solicitudes de ingreso al equipo
+// -------------------------------------------
+
+/**
+ * Crea una solicitud de ingreso a un equipo por parte del usuario autenticado.
+ * Requiere descripción.
+ */
 const createSolicitudIngresoEquipo = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.idEquipo, "idEquipo");
   requireFields(req.body, ["descripcion"]);
@@ -158,6 +225,10 @@ const createSolicitudIngresoEquipo = asyncHandler(async (req, res) => {
   created(res, data);
 });
 
+/**
+ * Lista las solicitudes de ingreso de un equipo.
+ * Solo el entrenador del equipo puede verlas.
+ */
 const listSolicitudesIngresoEquipo = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.idEquipo, "idEquipo");
   const idUsuario = parsePositiveInt(req.user.id_usuario, "id_usuario");
@@ -182,6 +253,10 @@ const listSolicitudesIngresoEquipo = asyncHandler(async (req, res) => {
   ok(res, data, { count: data.length });
 });
 
+/**
+ * Lista las solicitudes de ingreso del usuario autenticado.
+ * Se asegura de que el usuario solo vea las suyas propias.
+ */
 const listSolicitudesIngresoUsuario = asyncHandler(async (req, res) => {
   const idUsuario = parsePositiveInt(req.params.idUsuario, "idUsuario");
   const authIdUsuario = parsePositiveInt(req.user.id_usuario, "id_usuario");
@@ -198,6 +273,10 @@ const listSolicitudesIngresoUsuario = asyncHandler(async (req, res) => {
   ok(res, data, { count: data.length });
 });
 
+/**
+ * Decide (acepta/rechaza) una solicitud de ingreso al equipo.
+ * Solo el entrenador del equipo puede hacerlo.
+ */
 const decidirSolicitudIngresoEquipo = asyncHandler(async (req, res) => {
   const idSolicitudEquipo = parsePositiveInt(
     req.params.idSolicitudEquipo,

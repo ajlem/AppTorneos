@@ -1,3 +1,12 @@
+/**
+ * Controlador de Partidos
+ * =======================
+ * Gestiona las peticiones HTTP relacionadas con partidos: listado, detalle,
+ * creación, modificación, eliminación, predicción y registro de puntuaciones.
+ * 
+ * Incluye lógica propia para conversión de formatos de fecha/hora.
+ */
+
 const partidosService = require("../services/partidos.service");
 const {
   ok,
@@ -9,9 +18,13 @@ const {
 } = require("../utils/http");
 const { AppError } = require("../utils/errors");
 
-// Función auxiliar para convertir formato AM/PM a 24 horas
-// Ej: "2:30 PM" -> "14:30", "9:15 AM" -> "09:15", "14:30" -> "14:30"
-const convertirHoraA24 = (horaStr) => {
+/**
+ * Función auxiliar para convertir una hora en formato AM/PM a 24 horas.
+ * Ejemplos: "2:30 PM" -> "14:30", "9:15 AM" -> "09:15", "14:30" -> "14:30" (sin cambio).
+ * 
+ * DEAD CODE / CÓDIGO MUERTO? Esta función está definida pero no se usa en ninguna parte del controlador.
+ */
+/*const convertirHoraA24 = (horaStr) => {
   if (!horaStr || typeof horaStr !== 'string') return horaStr;
   
   const trimmed = horaStr.trim();
@@ -38,8 +51,15 @@ const convertirHoraA24 = (horaStr) => {
   }
 
   return `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}`;
-};
+};*/
 
+// -------------------------------------------
+// Consultas de partidos
+// -------------------------------------------
+
+/**
+ * Lista partidos con paginación. Filtros opcionales: torneoId, estado.
+ */
 const listPartidos = asyncHandler(async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
   const data = await partidosService.listPartidos({
@@ -52,6 +72,9 @@ const listPartidos = asyncHandler(async (req, res) => {
   ok(res, data, { limit, offset, count: data.length });
 });
 
+/**
+ * Obtiene un partido por su ID.
+ */
 const getPartidoById = asyncHandler(async (req, res) => {
   const idPartido = parsePositiveInt(req.params.id, "id");
   const data = await partidosService.getPartidoById(idPartido);
@@ -63,6 +86,10 @@ const getPartidoById = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+/**
+ * Obtiene la predicción de un partido.
+ * Permite un parámetro 'scale' para ajustar la escala del resultado.
+ */
 const getPrediccionPartido = asyncHandler(async (req, res) => {
   const idPartido = parsePositiveInt(req.params.id, "id");
   const scaleRaw = req.query.scale;
@@ -79,12 +106,28 @@ const getPrediccionPartido = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+// -------------------------------------------
+// Creación y modificación
+// -------------------------------------------
+
+/**
+ * Crea un nuevo partido. Requiere id_torneo y fecha_hora.
+ */
 const createPartido = asyncHandler(async (req, res) => {
   requireFields(req.body, ["id_torneo", "fecha_hora"]);
   const data = await partidosService.createPartido(req.body);
   created(res, data);
 });
 
+/**
+ * Actualiza los datos de un partido existente.
+ * 
+ * Lógica especial para la modificación de la fecha:
+ *  - Solo se permite si el partido está en estado "planificado".
+ *  - Solo el organizador del torneo puede cambiarla.
+ *  - Se realiza una conversión de formato si la fecha viene con AM/PM.
+ * 
+ */
 const updatePartido = asyncHandler(async (req, res) => {
   const idPartido = parsePositiveInt(req.params.id, "id");
   const partido = await partidosService.getPartidoById(idPartido);
@@ -101,6 +144,7 @@ const updatePartido = asyncHandler(async (req, res) => {
       );
     }
 
+    // Importación dinámica del servicio de torneos (MEJORABLE)
     const torneo = await require("../services/torneos.service").getTorneoById(
       partido.id_torneo
     );
@@ -171,6 +215,13 @@ const updatePartido = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+// -------------------------------------------
+// Eliminación
+// -------------------------------------------
+
+/**
+ * Elimina un partido por su ID.
+ */
 const deletePartido = asyncHandler(async (req, res) => {
   const idPartido = parsePositiveInt(req.params.id, "id");
   const deleted = await partidosService.deletePartido(idPartido);
@@ -182,6 +233,17 @@ const deletePartido = asyncHandler(async (req, res) => {
   ok(res, { deleted: true });
 });
 
+// -------------------------------------------
+// Registro de puntuaciones por el árbitro
+// -------------------------------------------
+
+/**
+ * Registra las puntuaciones de un partido (usado por el árbitro).
+ * Valida que se envíe un array de puntuaciones con id_participacion_equipo y
+ * al menos punto o posición.
+ * 
+ * MEJORABLE (AUTH): No verifica que el árbitro esté autorizado.
+ */
 const registrarPuntuacionesArbitro = asyncHandler(async (req, res) => {
   const idPartido = parsePositiveInt(req.params.id, "id");
 
