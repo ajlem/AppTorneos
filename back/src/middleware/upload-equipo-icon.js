@@ -1,3 +1,11 @@
+/**
+ * Configuración de subida de iconos de equipos (Multer)
+ * =====================================================
+ * Similar a upload-categoria-icon.js pero para equipos.
+ * Crea automáticamente el directorio y un icono SVG por defecto si no existen.
+ *
+ */
+
 const fs = require("fs");
 const multer = require("multer");
 const path = require("path");

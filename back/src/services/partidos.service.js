@@ -1,11 +1,43 @@
+/**
+ * Servicio de Partidos
+ * ===================
+ * Contiene la lógica de negocio y las consultas SQL para la gestión de partidos.
+ * 
+ * Funcionalidades principales:
+ *  - CRUD de partidos
+ *  - Cálculo de ELO multijugador
+ *  - Predicción de resultados mediante script Python
+ *  - Registro de puntuaciones por el árbitro, con recálculo de clasificación
+ *  - Normas de puntuación de liga configurables
+ * 
+ * Dependencias externas:
+ *  - torneos.service (avance de rondas)
+ *  - Proceso hijo de Python (predicciones)
+ */
+
 const { pool } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 const torneosService = require("./torneos.service");
+const { execFile } = require("node:child_process");
+const path = require("node:path");
 
+// Factor K del sistema ELO: determina la magnitud de los cambios de puntuación.
 const ELO_K_FACTOR = 32;
 
+// -----------------------------------------------------------
+// Funciones puras para cálculo de ELO multijugador
+// -----------------------------------------------------------
+
+/**
+ * Calcula la puntuación esperada entre dos equipos según sus ELOs.
+ * Fórmula estándar: 1 / (1 + 10^((eloB - eloA) / 400))
+ */
 const expectedScore = (eloA, eloB) => 1 / (1 + 10 ** ((eloB - eloA) / 400));
 
+/**
+ * Determina el resultado (score) entre dos equipos basándose en sus puntos.
+ * 1 = victoria, 0 = derrota, 0.5 = empate.
+ */
 const scoreFromPoints = (pointsA, pointsB) => {
   if (pointsA > pointsB) {
     return 1;
@@ -18,6 +50,10 @@ const scoreFromPoints = (pointsA, pointsB) => {
   return 0.5;
 };
 
+/**
+ * Calcula una puntuación promedio por pares (pairwise) de un equipo contra sus rivales,
+ * usando una función de score dada.
+ */
 const computePairwisePlacementScore = (team, rivals, scoreFn) => {
   if (!rivals.length) {
     return 0.5;
@@ -30,6 +66,11 @@ const computePairwisePlacementScore = (team, rivals, scoreFn) => {
   return total / rivals.length;
 };
 
+/**
+ * Calcula el ajuste de ELO para un equipo en un partido multijugador.
+ * Compara el rendimiento esperado (basado en ELO) con el real (basado en puntos)
+ * y devuelve las métricas de posición y el delta de ELO.
+ */
 const getMultiTeamEloAdjustment = (team, rivals) => {
   const scoreEsperado = computePairwisePlacementScore(
     team,
@@ -55,6 +96,17 @@ const getMultiTeamEloAdjustment = (team, rivals) => {
   };
 };
 
+// -----------------------------------------------------------
+// Parseo de la norma de puntuación para ligas
+// -----------------------------------------------------------
+
+/**
+ * Parsea la configuración de puntuación de una liga desde un string.
+ * Soporta tres formatos:
+ *  - "posiciones": pos1=10,pos2=5,...
+ *  - "duelo": victoria=3,empate=1,derrota=0
+ *  - Legacy: tres números separados por caracteres no numéricos (ej. "3-1-0")
+ */
 const parseNormaPuntuacionLiga = (raw) => {
   if (!raw || typeof raw !== "string") return null;
   const pairs = raw
@@ -133,6 +185,16 @@ const parseNormaPuntuacionLiga = (raw) => {
   return null;
 };
 
+// -----------------------------------------------------------
+// Recomputación de clasificación en ligas
+// -----------------------------------------------------------
+
+/**
+ * Recalcula la clasificación de un torneo de tipo Liga.
+ * Recorre todos los partidos acabados del torneo y asigna puntos
+ * según la norma configurada (duelo o posiciones).
+ * Actualiza la tabla participacion_torneo_equipo con los nuevos puntos.
+ */
 const recomputeClasificacionLiga = async (client, { idTorneo, norma }) => {
   // 1) Puntos por participación: inicial 0
   const puntosLiga = new Map();
@@ -250,6 +312,13 @@ const recomputeClasificacionLiga = async (client, { idTorneo, norma }) => {
   }
 };
 
+// -----------------------------------------------------------
+// CRUD de partidos
+// -----------------------------------------------------------
+
+/**
+ * Lista partidos con paginación y filtros opcionales por torneo y estado.
+ */
 const listPartidos = async ({ limit, offset, torneoId, estado }) => {
   const values = [limit, offset];
   const filters = [];
@@ -285,6 +354,9 @@ const listPartidos = async ({ limit, offset, torneoId, estado }) => {
   return result.rows;
 };
 
+/**
+ * Obtiene un partido por su ID con el nombre del torneo.
+ */
 const getPartidoById = async (idPartido) => {
   const result = await pool.query(
     `SELECT
@@ -303,6 +375,10 @@ const getPartidoById = async (idPartido) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Crea un partido nuevo.
+ * El estado por defecto es "planificado".
+ */
 const createPartido = async ({ id_torneo, fecha_hora, lugar, estado }) => {
   const result = await pool.query(
     `INSERT INTO partido (id_torneo, fecha_hora, lugar, estado)
@@ -314,6 +390,9 @@ const createPartido = async ({ id_torneo, fecha_hora, lugar, estado }) => {
   return getPartidoById(result.rows[0].id_partido);
 };
 
+/**
+ * Actualiza un partido existente dinámicamente según los campos del payload.
+ */
 const updatePartido = async (idPartido, payload) => {
   const mapping = {
     id_torneo: "id_torneo",
@@ -353,9 +432,14 @@ const updatePartido = async (idPartido, payload) => {
   return getPartidoById(idPartido);
 };
 
+/**
+ * Elimina un partido (borrado lógico: cambia estado a "cancelado").
+ */
 const deletePartido = async (idPartido) => {
   const result = await pool.query(
-    `DELETE FROM partido
+    `UPDATE partido
+     SET estado = 'cancelado',
+         ganador_id_participacion_equipo = NULL
      WHERE id_partido = $1
      RETURNING id_partido`,
     [idPartido],
@@ -364,6 +448,191 @@ const deletePartido = async (idPartido) => {
   return Boolean(result.rowCount);
 };
 
+// -----------------------------------------------------------
+// Predicción de partidos (Python externo)
+// -----------------------------------------------------------
+
+/**
+ * Ejecuta el script Python de predicción con los ELOs de los equipos
+ * y un factor de escala. Soporta fallback de "python" a "python3".
+ */
+const _runPythonPrediccion = async ({ elos, scale }) => {
+  const repoRoot = path.resolve(__dirname, "../../..");
+  const scriptPath = path.join(repoRoot, "python", "prediccion.py");
+
+  const pythonBin = process.env.PYTHON_BIN || process.env.PYTHON || "python";
+  const args = [
+    scriptPath,
+    "--elos",
+    ...elos.map((x) => String(x)),
+    "--scale",
+    String(scale),
+    "--json",
+  ];
+
+  const run = (bin) =>
+    new Promise((resolve, reject) => {
+      execFile(
+        bin,
+        args,
+        {
+          cwd: repoRoot,
+          windowsHide: true,
+          timeout: 20_000,
+          maxBuffer: 1024 * 1024,
+        },
+        (err, stdout, stderr) => {
+          if (err) {
+            const msg = stderr && String(stderr).trim() ? String(stderr).trim() : String(err.message || err);
+            reject(new AppError(500, `Error ejecutando predicción (python): ${msg}`));
+            return;
+          }
+          try {
+            resolve(JSON.parse(String(stdout)));
+          } catch (_e) {
+            reject(new AppError(500, "La predicción no devolvió JSON válido"));
+          }
+        },
+      );
+    });
+
+  try {
+    return await run(pythonBin);
+  } catch (e) {
+    // Fallback común en Linux.
+    if (pythonBin === "python" && String(e?.message || e).includes("python")) {
+      return await run("python3");
+    }
+    throw e;
+  }
+};
+
+/**
+ * Obtiene la predicción de resultado para un partido.
+ * Usa el ELO histórico de los equipos a la fecha del partido (si existe).
+ * Si hay menos de 2 equipos, devuelve "sin_prediccion".
+ * El parámetro 'scale' permite ajustar la sensibilidad del modelo.
+ */
+const getPrediccionPartido = async (idPartido, { scale } = {}) => {
+  const scaleValue = Number.isFinite(scale) && Number(scale) > 0 ? Number(scale) : 400;
+
+  const partidoRes = await pool.query(
+    `SELECT id_partido, fecha_hora, estado
+     FROM partido
+     WHERE id_partido = $1`,
+    [idPartido],
+  );
+
+  if (!partidoRes.rowCount) return null;
+
+  const partido = partidoRes.rows[0];
+  const cutoff = partido.fecha_hora ? new Date(partido.fecha_hora) : new Date();
+
+  const equiposRes = await pool.query(
+    `SELECT DISTINCT
+       e.id_equipo,
+       e.nombre
+     FROM participacion_partido pp
+     JOIN participacion_torneo_equipo pte ON pte.id_participacion_equipo = pp.id_participacion_equipo
+     JOIN equipo e ON e.id_equipo = pte.id_equipo
+     WHERE pp.id_partido = $1
+     ORDER BY e.id_equipo ASC`,
+    [idPartido],
+  );
+
+  const equipos = equiposRes.rows.map((r) => ({
+    id_equipo: Number(r.id_equipo),
+    nombre: r.nombre,
+  }));
+
+  if (equipos.length < 2) {
+    return {
+      id_partido: Number(idPartido),
+      fecha_hora: partido.fecha_hora,
+      estado: partido.estado,
+      metodo: "sin_prediccion",
+      scale: scaleValue,
+      cutoff: cutoff.toISOString(),
+      equipos: equipos.map((e) => ({ ...e, elo: 0, probabilidad_victoria: 0 })),
+    };
+  }
+
+  // Elo a la fecha del partido: último historial <= cutoff, si no existe usar elo actual del equipo.
+  const ids = equipos.map((e) => e.id_equipo);
+  const eloRes = await pool.query(
+    `SELECT
+       e.id_equipo,
+       e.elo AS elo_actual,
+       h.elo_nuevo AS elo_historial
+     FROM equipo e
+     LEFT JOIN LATERAL (
+       SELECT he.elo_nuevo
+       FROM historial_elo he
+       WHERE he.id_equipo = e.id_equipo
+         AND he.creado_en <= $2
+       ORDER BY he.creado_en DESC, he.id_historial_elo DESC
+       LIMIT 1
+     ) h ON true
+     WHERE e.id_equipo = ANY($1::int[])`,
+    [ids, cutoff],
+  );
+
+  const eloByEquipo = new Map();
+  for (const row of eloRes.rows) {
+    const idEquipo = Number(row.id_equipo);
+    const elo = row.elo_historial == null ? Number(row.elo_actual ?? 0) : Number(row.elo_historial);
+    eloByEquipo.set(idEquipo, elo);
+  }
+
+  const elos = equipos.map((e) => Number(eloByEquipo.get(e.id_equipo) ?? 0));
+
+  const py = await _runPythonPrediccion({ elos, scale: scaleValue });
+  const pyEquipos = Array.isArray(py?.equipos) ? py.equipos : [];
+
+  const probs = pyEquipos
+    .map((x) => Number(x?.probabilidad_victoria))
+    .filter((x) => Number.isFinite(x));
+
+  const merged = equipos.map((e, idx) => ({
+    id_equipo: e.id_equipo,
+    nombre: e.nombre,
+    elo: elos[idx],
+    probabilidad_victoria: Number.isFinite(probs[idx]) ? probs[idx] : 0,
+  }));
+
+  return {
+    id_partido: Number(idPartido),
+    fecha_hora: partido.fecha_hora,
+    estado: partido.estado,
+    metodo: py?.metodo || "elo",
+    scale: py?.scale ?? scaleValue,
+    cutoff: cutoff.toISOString(),
+    equipos: merged,
+  };
+};
+
+// -----------------------------------------------------------
+// Registro de puntuaciones por el árbitro
+// -----------------------------------------------------------
+
+/**
+ * Registra las puntuaciones de un partido por parte del árbitro.
+ * 
+ * Realiza múltiples validaciones:
+ *  - Al menos 2 puntuaciones
+ *  - Participaciones distintas
+ *  - El partido debe estar en estado "acabado"
+ *  - Las participaciones deben pertenecer al torneo del partido
+ *  - En eliminación, no se permite empate
+ *  - En modo posiciones, las posiciones deben ser válidas y sin repeticiones
+ * 
+ * Luego:
+ *  - Inserta o actualiza las puntuaciones en participacion_partido
+ *  - Recalcula la clasificación de la liga si aplica
+ *  - Recalcula el ELO de los equipos (o usa el historial existente)
+ *  - Registra el acta del árbitro si se proporciona
+ *  - Si es eliminación directa y no quedan partidos pendientes, avanza la ronda
+ */
 const registrarPuntuacionesArbitro = async ({
   idPartido,
   puntuaciones,
@@ -748,7 +1017,7 @@ const registrarPuntuacionesArbitro = async ({
           const pendientesRes = await pool.query(
             `SELECT COUNT(*)::int AS pendientes
              FROM partido
-             WHERE id_torneo = $1 AND ronda = $2 AND estado <> 'acabado'`,
+             WHERE id_torneo = $1 AND ronda = $2 AND estado NOT IN ('acabado', 'cancelado')`,
             [idTorneo, rondaPartido],
           );
           const pendientes = Number(pendientesRes.rows[0]?.pendientes || 0);
@@ -783,8 +1052,11 @@ const registrarPuntuacionesArbitro = async ({
 module.exports = {
   listPartidos,
   getPartidoById,
+  getPrediccionPartido,
   createPartido,
   updatePartido,
   deletePartido,
   registrarPuntuacionesArbitro,
+  recomputeClasificacionLiga,
+  parseNormaPuntuacionLiga,
 };

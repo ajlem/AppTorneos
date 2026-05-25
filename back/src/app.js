@@ -1,3 +1,10 @@
+/**
+ * Aplicación principal (Express)
+ * ==============================
+ * Configura middlewares globales, rutas base, health check y migraciones ad-hoc
+ * (asegura columnas en la BD al iniciar). Monta las rutas de la API v1.
+ */
+
 const express = require("express");
 const cors = require("cors");
 const { pool } = require("./db/pool");
@@ -7,6 +14,11 @@ const { errorHandler } = require("./middleware/error-handler");
 
 const app = express();
 
+/**
+ * Migración “al vuelo”: añade columnas si no existen en las tablas.
+ * Esto se ejecuta cada vez que arranca la aplicación.
+ *  (No es una práctica recomendada para producción)
+ */
 const ensureSchemaColumns = async () => {
   try {
     await pool.query("ALTER TABLE categoria ADD COLUMN IF NOT EXISTS icono TEXT");
@@ -24,16 +36,22 @@ const ensureSchemaColumns = async () => {
   }
 };
 
-ensureSchemaColumns();
+ensureSchemaColumns(); // Se ejecuta en el arranque
 
+// Configuración CORS: permite orígenes definidos en CORS_ORIGIN o todos (*)
 app.use(
   cors({
     origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",") : "*",
   }),
 );
+
+// Parseo de cuerpos JSON y URL-encoded (límite 1 MB para JSON)
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 
+/**
+ * Ruta raíz informativa.
+ */
 app.get("/", (_req, res) => {
   res.json({
     ok: true,
@@ -46,6 +64,9 @@ app.get("/", (_req, res) => {
   });
 });
 
+/**
+ * Health check: verifica la conexión a la base de datos.
+ */
 app.get("/health", async (_req, res, next) => {
   try {
     const result = await pool.query("SELECT 1 AS ok");
@@ -61,8 +82,13 @@ app.get("/health", async (_req, res, next) => {
   }
 });
 
+// Montaje de las rutas de la API v1
 app.use("/api/v1", v1Routes);
+
+// Middleware 404 (debe ir después de las rutas)
 app.use(notFound);
+
+// Manejador de errores global
 app.use(errorHandler);
 
 module.exports = app;

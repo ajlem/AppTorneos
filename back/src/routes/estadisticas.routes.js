@@ -1,5 +1,11 @@
-const express = require("express");
+/**
+ * Rutas de Estadísticas
+ * =====================
+ * Endpoints para consultar equipos de un usuario, historial ELO y ranking.
+ * Actualmente son públicos, sin autenticación.
+ */
 
+const express = require("express");
 const controller = require("../controllers/estadisticas.controller");
 
 const router = express.Router();

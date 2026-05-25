@@ -1,3 +1,11 @@
+/**
+ * Configuración de subida de iconos de categorías (Multer)
+ * ========================================================
+ * Define almacenamiento, filtro de archivos y límites para la subida.
+ * Crea automáticamente el directorio y un icono SVG por defecto si no existen.
+ *
+ */
+
 const fs = require("fs");
 const multer = require("multer");
 const path = require("path");
@@ -6,8 +14,11 @@ const { AppError } = require("../utils/errors");
 const CATEGORY_ICONS_DIR = path.join(__dirname, "../../public/category_icons");
 const DEFAULT_CATEGORY_ICON = "default-category-icon.svg";
 const DEFAULT_CATEGORY_ICON_PATH = path.join(CATEGORY_ICONS_DIR, DEFAULT_CATEGORY_ICON);
+
+// Se asegura de que el directorio exista (síncrono en carga del módulo)
 fs.mkdirSync(CATEGORY_ICONS_DIR, { recursive: true });
 
+// Crea el icono por defecto si no existe (síncrono)
 if (!fs.existsSync(DEFAULT_CATEGORY_ICON_PATH)) {
   fs.writeFileSync(
     DEFAULT_CATEGORY_ICON_PATH,
@@ -33,8 +44,7 @@ const fileFilter = (_req, file, cb) => {
   const hasImageMime = (file.mimetype || "").startsWith("image/");
   const hasAllowedExt = allowedExtensions.has(ext);
 
-  // En algunos clientes (especialmente desktop/web), el multipart llega como
-  // application/octet-stream aunque el archivo sí sea una imagen.
+  // En algunos clientes, el MIME puede ser application/octet-stream
   if (!hasImageMime && !hasAllowedExt) {
     return cb(new AppError(400, "Solo se permiten imágenes"), false);
   }
@@ -44,7 +54,7 @@ const fileFilter = (_req, file, cb) => {
 const upload = multer({
   storage,
   fileFilter,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB
 });
 
 module.exports = {

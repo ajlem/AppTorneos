@@ -11,12 +11,15 @@ import 'package:front/api/api_response.dart';
 import 'package:front/api/app_torneos_api_client.dart';
 import 'package:front/features/usuarios/domain/usuario.dart';
 
+/// API para gestionar usuarios (CRUD, perfil, foto).
 class UsuariosApi {
   final AppTorneosApiClient _api;
 
+  /// Crea una instancia de [UsuariosApi] con la URL base y un cliente HTTP opcional.
   UsuariosApi({required String baseUrl, http.Client? client})
-    : _api = AppTorneosApiClient(baseUrl: baseUrl, client: client);
+      : _api = AppTorneosApiClient(baseUrl: baseUrl, client: client);
 
+  /// Lista usuarios con paginación y búsqueda opcional.
   Future<ApiResponse<List<Usuario>>> listUsuarios({
     int? limit,
     int? offset,
@@ -44,6 +47,7 @@ class UsuariosApi {
     return ApiResponse<List<Usuario>>(data: usuarios, meta: res.meta);
   }
 
+  /// Obtiene un usuario por su ID.
   Future<Usuario> getUsuarioById(int idUsuario) async {
     final res = await _api.getRaw('/usuarios/$idUsuario');
     final data = res.data;
@@ -54,6 +58,7 @@ class UsuariosApi {
     return Usuario.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Crea un nuevo usuario.
   Future<Usuario> createUsuario(UsuarioCreate payload) async {
     final res = await _api.postRaw('/usuarios', body: payload.toJson());
     final data = res.data;
@@ -64,6 +69,7 @@ class UsuariosApi {
     return Usuario.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Actualiza un usuario existente.
   Future<Usuario> updateUsuario(int idUsuario, UsuarioUpdate payload) async {
     final res = await _api.putRaw(
       '/usuarios/$idUsuario',
@@ -77,6 +83,9 @@ class UsuariosApi {
     return Usuario.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Elimina un usuario.
+  ///
+  /// Retorna `true` si se eliminó correctamente (según campo `deleted`).
   Future<bool> deleteUsuario(int idUsuario) async {
     final res = await _api.deleteRaw('/usuarios/$idUsuario');
     final data = res.data;
@@ -88,7 +97,8 @@ class UsuariosApi {
 
     return true;
   }
-  /// Actualiza el usuario autenticado (me) con JWT
+
+  /// Actualiza el usuario autenticado (me) con JWT.
   Future<Map<String, dynamic>> updateMe(String token, Map<String, dynamic> payload) async {
     final res = await _api.putRaw(
       '/usuarios/me',
@@ -98,8 +108,8 @@ class UsuariosApi {
     return res.data is Map<String, dynamic> ? Map<String, dynamic>.from(res.data) : {};
   }
 
-  /// Sube la foto de perfil del usuario autenticado (me) con JWT
-  /// Admite tanto File (mobile/desktop) como Uint8List (web)
+  /// Sube la foto de perfil del usuario autenticado (me) con JWT.
+  /// Admite tanto `File` (mobile/desktop) como `Uint8List` (web).
   Future<Map<String, dynamic>> uploadProfilePic(String token, dynamic fileOrBytes) async {
     final uri = _api.buildUri('/usuarios/me/profile-pic');
     final request = http.MultipartRequest('POST', uri);
@@ -137,7 +147,7 @@ class UsuariosApi {
     return {};
   }
 
-  /// Elimina la foto de perfil del usuario autenticado (me) con JWT
+  /// Elimina la foto de perfil del usuario autenticado (me) con JWT.
   Future<Map<String, dynamic>> deleteProfilePic(String token) async {
     final res = await _api.deleteRaw(
       '/usuarios/me/profile-pic',

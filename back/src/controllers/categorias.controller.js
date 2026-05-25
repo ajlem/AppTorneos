@@ -1,3 +1,12 @@
+/**
+ * Controlador de Categorías
+ * =========================
+ * Maneja las peticiones HTTP relacionadas con categorías de torneos:
+ * listado, creación, icono asociado y tipos de torneo por categoría.
+ * 
+ * Incluye lógica de manipulación de archivos (iconos) y construcción de URLs.
+ */
+
 const categoriasService = require("../services/categorias.service");
 const fs = require("fs");
 const path = require("path");
@@ -10,11 +19,18 @@ const {
   asyncHandler,
 } = require("../utils/http");
 
+// Importa configuración del middleware de subida de iconos
 const {
   CATEGORY_ICONS_DIR,
   DEFAULT_CATEGORY_ICON,
 } = require("../middleware/upload-categoria-icon");
 
+/**
+ * Añade al objeto de categoría la URL pública de su icono.
+ * Si la categoría es nula, la devuelve tal cual.
+ * @param {Object|null} categoria - Objeto categoría con id_categoria.
+ * @returns {Object|null} Categoría enriquecida con campo icono_url.
+ */
 const withIconUrl = (categoria) => {
   if (!categoria) {
     return categoria;
@@ -26,6 +42,10 @@ const withIconUrl = (categoria) => {
   };
 };
 
+/**
+ * Lista todas las categorías con paginación.
+ * Enriquece cada categoría con su URL de icono.
+ */
 const listCategorias = asyncHandler(async (req, res) => {
   const { limit, offset } = parsePagination(req.query);
   const data = await categoriasService.listCategorias({ limit, offset });
@@ -33,7 +53,18 @@ const listCategorias = asyncHandler(async (req, res) => {
   ok(res, enriched, { limit, offset, count: enriched.length });
 });
 
+/**
+ * Crea una nueva categoría.
+ * Requiere "nombre" y "participantes_por_partida".
+ * Si se sube un archivo (icono), lo asocia al campo icono.
+ * Si la creación falla, elimina el archivo subido para no dejar basura.
+ * 
+ * (MEJORABLE: Usa fs síncrono en el bloque catch, y logs de depuración activos)
+ */
 const createCategoria = asyncHandler(async (req, res) => {
+  console.log("Body:", req.body); // Log the body to verify received data
+  console.log("File:", req.file); // Log the file to verify received file
+
   requireFields(req.body, ["nombre", "participantes_por_partida"]);
   req.body.icono = req.file ? req.file.filename : null;
   let data;
@@ -52,6 +83,11 @@ const createCategoria = asyncHandler(async (req, res) => {
   created(res, withIconUrl(data));
 });
 
+/**
+ * Sirve el archivo de icono de una categoría.
+ * Si la categoría no tiene icono o el archivo no existe, usa el icono por defecto.
+ * Si ni siquiera existe el icono por defecto, devuelve 404.
+ */
 const getCategoriaIcono = asyncHandler(async (req, res) => {
   const idCategoria = parsePositiveInt(req.params.id, "id");
   const icono = await categoriasService.getCategoriaIcono(idCategoria);
@@ -65,6 +101,9 @@ const getCategoriaIcono = asyncHandler(async (req, res) => {
   return res.sendFile(imgPath);
 });
 
+/**
+ * Lista los tipos de torneo asociados a una categoría.
+ */
 const listTiposByCategoria = asyncHandler(async (req, res) => {
   const idCategoria = parsePositiveInt(req.params.id, "id");
   const data = await categoriasService.listTiposTorneoByCategoriaId(idCategoria);

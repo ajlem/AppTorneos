@@ -1,6 +1,46 @@
+/**
+ * Servicio de Torneos
+ * ===================
+ * Contiene la lógica de negocio y consultas SQL para la gestión de torneos.
+ *
+ * Funcionalidades principales:
+ *  - CRUD de torneos
+ *  - Clasificación y partidos de un torneo
+ *  - Gestión de formulario (encuesta)
+ *  - Generación de enfrentamientos para múltiples tipos de torneo:
+ *    Liga, Eliminación directa, Eliminación por serie, Serie + final,
+ *    Eliminatorias por rondas, Eliminación progresiva
+ *  - Avance automático de rondas
+ *  - Asignación de árbitros con detección de conflictos
+ */
+
 const { pool } = require("../db/pool");
 const { AppError } = require("../utils/errors");
 
+// -----------------------------------------------------------
+// Helpers de consulta reutilizables
+// -----------------------------------------------------------
+
+/**
+ * Subconsulta reutilizable para contar los participantes actuales de un torneo.
+ * Se hace LEFT JOIN con esta subconsulta en las consultas de listado y detalle.
+ */
+const buildParticipantsCountJoin = () => `
+  LEFT JOIN (
+    SELECT id_torneo, COUNT(DISTINCT id_equipo)::int AS participantes_actuales
+    FROM participacion_torneo_equipo
+    GROUP BY id_torneo
+  ) pcount ON pcount.id_torneo = t.id_torneo
+`;
+
+// -----------------------------------------------------------
+// Consultas de torneos (listado, detalle, clasificación, partidos)
+// -----------------------------------------------------------
+
+/**
+ * Lista torneos con paginación y filtros opcionales.
+ * Filtros: estado, organizadorId, categoriaId, tipoTorneoId.
+ */
 const listTorneos = async ({
   limit,
   offset,
@@ -49,9 +89,12 @@ const listTorneos = async ({
       t.id_organizador
         , c.participantes_por_partida AS participantes_por_partido
       , t.tipo_generacion_enfrentamientos
+      , t.limite_equipos
+      , COALESCE(pcount.participantes_actuales, 0)::int AS participantes_actuales
      FROM torneo t
      JOIN categoria c ON c.id_categoria = t.id_categoria
      JOIN tipo_torneo tt ON tt.id_tipo_torneo = t.id_tipo_torneo
+     ${buildParticipantsCountJoin()}
      ${where}
      ORDER BY t.id_torneo DESC
      LIMIT $1 OFFSET $2`,
@@ -61,6 +104,10 @@ const listTorneos = async ({
   return result.rows;
 };
 
+/**
+ * Obtiene un torneo por su ID con todos sus datos, incluyendo encuesta,
+ * norma de puntuación, preferencia horaria y tipo de generación de enfrentamientos.
+ */
 const getTorneoById = async (idTorneo) => {
   const result = await pool.query(
     `SELECT
@@ -77,6 +124,8 @@ const getTorneoById = async (idTorneo) => {
       tt.nombre AS tipo_torneo_nombre,
       t.id_organizador,
       c.participantes_por_partida AS participantes_por_partido,
+      t.limite_equipos,
+      COALESCE(pcount.participantes_actuales, 0)::int AS participantes_actuales,
       t.encuesta,
       t.norma_puntuacion,
       t.preferencia_horario,
@@ -84,6 +133,7 @@ const getTorneoById = async (idTorneo) => {
      FROM torneo t
      JOIN categoria c ON c.id_categoria = t.id_categoria
      JOIN tipo_torneo tt ON tt.id_tipo_torneo = t.id_tipo_torneo
+     ${buildParticipantsCountJoin()}
      WHERE t.id_torneo = $1`,
     [idTorneo],
   );
@@ -91,6 +141,9 @@ const getTorneoById = async (idTorneo) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Obtiene la clasificación de un torneo (ranking de equipos por puntuación).
+ */
 const getClasificacionTorneo = async (idTorneo) => {
   // Verifica existencia
   const torneo = await getTorneoById(idTorneo);
@@ -126,6 +179,10 @@ const getClasificacionTorneo = async (idTorneo) => {
   };
 };
 
+/**
+ * Obtiene los partidos de un torneo con su información de equipos y resultados.
+ * Usa json_agg para agrupar los equipos de cada partido en un array JSON.
+ */
 const getPartidosTorneo = async (idTorneo) => {
   const torneo = await getTorneoById(idTorneo);
   if (!torneo) return null;
@@ -207,6 +264,14 @@ const getPartidosTorneo = async (idTorneo) => {
   };
 };
 
+// -----------------------------------------------------------
+// CRUD de torneos
+// -----------------------------------------------------------
+
+/**
+ * Crea un nuevo torneo con todos sus campos configurables.
+ * Los campos JSON se convierten a string antes de insertarlos.
+ */
 const createTorneo = async (payload) => {
   const result = await pool.query(
     `INSERT INTO torneo (
@@ -238,43 +303,82 @@ const createTorneo = async (payload) => {
   return getTorneoById(result.rows[0].id_torneo);
 };
 
+/**
+ * Actualiza un torneo con validaciones de reglas de negocio:
+ *  - No se puede cambiar el nombre si está en_curso.
+ *  - No se puede cambiar la categoría después de creado.
+ *  - No se puede modificar participantes_por_partida directamente.
+ *  - Restringe las transiciones de estado permitidas.
+ *
+ * Soporta la actualización dinámica de campos (solo los enviados en el payload).
+ */
 const updateTorneo = async (idTorneo, payload) => {
-  if (payload.estado !== undefined) {
-    const current = await pool.query(
-      `SELECT estado FROM torneo WHERE id_torneo = $1`,
-      [idTorneo],
+  // Obtener el torneo actual para validaciones de estado
+  const currentResult = await pool.query(
+    `SELECT estado, id_categoria FROM torneo WHERE id_torneo = $1`,
+    [idTorneo],
+  );
+
+  if (!currentResult.rowCount) {
+    return null; // El torneo no existe, lo maneja el que llama
+  }
+
+  const { estado: currentEstado, id_categoria: currentIdCategoria } = currentResult.rows[0];
+
+  // Validación 1: No se puede cambiar el nombre si el torneo está en 'en_curso'
+  if (payload.nombre !== undefined && currentEstado === "en_curso") {
+    throw new AppError(
+      400,
+      "No se puede modificar el nombre de un torneo cuando está en estado 'en_curso'",
     );
+  }
 
-    if (current.rowCount) {
-      const currentEstado = current.rows[0].estado;
-      const nextEstado = payload.estado;
+  // Validación 2: No se puede cambiar la categoría (determina participantes_por_partida)
+  if (payload.id_categoria !== undefined) {
+    throw new AppError(
+      400,
+      "No se puede modificar la categoría de un torneo después de su creación",
+    );
+  }
 
-      if (nextEstado === "en_curso") {
+  // Validación 3: No se puede modificar participantes_por_partida directamente
+  if (payload.participantes_por_partida !== undefined) {
+    throw new AppError(
+      400,
+      "El campo 'participantes_por_partida' es determinado por la categoría del torneo y no puede modificarse directamente",
+    );
+  }
+
+  // Validación de transiciones de estado
+  if (payload.estado !== undefined) {
+    const nextEstado = payload.estado;
+
+    if (nextEstado === "en_curso") {
+      throw new AppError(
+        400,
+        "El estado 'en_curso' se establece automáticamente al generar enfrentamientos",
+      );
+    }
+
+    if (currentEstado === "inscripcion_abierta") {
+      const allowed = new Set([
+        "inscripcion_abierta",
+        "inscripcion_cerrada",
+        "inscripcion_terminada",
+        "cancelado",
+      ]);
+
+      if (!allowed.has(nextEstado)) {
         throw new AppError(
           400,
-          "El estado 'en_curso' se establece automáticamente al generar enfrentamientos",
+          "Desde 'inscripcion_abierta' solo puedes pasar a 'inscripcion_cerrada' o 'cancelado'",
+          { from: currentEstado, to: nextEstado },
         );
-      }
-
-      if (currentEstado === "inscripcion_abierta") {
-        const allowed = new Set([
-          "inscripcion_abierta",
-          "inscripcion_cerrada",
-          "inscripcion_terminada",
-          "cancelado",
-        ]);
-
-        if (!allowed.has(nextEstado)) {
-          throw new AppError(
-            400,
-            "Desde 'inscripcion_abierta' solo puedes pasar a 'inscripcion_cerrada' o 'cancelado'",
-            { from: currentEstado, to: nextEstado },
-          );
-        }
       }
     }
   }
 
+  // Mapeo de campos permitidos para actualización dinámica
   const mapping = {
     nombre: "nombre",
     descripcion: "descripcion",
@@ -298,6 +402,7 @@ const updateTorneo = async (idTorneo, payload) => {
     }
   });
 
+  // Campos JSON especiales
   if (payload.encuesta !== undefined) {
     values.push(payload.encuesta ? JSON.stringify(payload.encuesta) : null);
     fields.push(`encuesta = $${values.length}::jsonb`);
@@ -333,6 +438,9 @@ const updateTorneo = async (idTorneo, payload) => {
   return getTorneoById(idTorneo);
 };
 
+/**
+ * Elimina un torneo físicamente (borrado real).
+ */
 const deleteTorneo = async (idTorneo) => {
   const result = await pool.query(
     `DELETE FROM torneo
@@ -344,6 +452,13 @@ const deleteTorneo = async (idTorneo) => {
   return Boolean(result.rowCount);
 };
 
+// -----------------------------------------------------------
+// Formulario (encuesta) del torneo
+// -----------------------------------------------------------
+
+/**
+ * Obtiene el formulario/encuesta de un torneo.
+ */
 const getFormularioByTorneoId = async (idTorneo) => {
   const result = await pool.query(
     `SELECT id_torneo, nombre, encuesta
@@ -355,6 +470,9 @@ const getFormularioByTorneoId = async (idTorneo) => {
   return result.rows[0] || null;
 };
 
+/**
+ * Actualiza el formulario/encuesta de un torneo.
+ */
 const updateFormularioByTorneoId = async (idTorneo, formulario) => {
   const result = await pool.query(
     `UPDATE torneo
@@ -370,6 +488,15 @@ const updateFormularioByTorneoId = async (idTorneo, formulario) => {
 
   return getFormularioByTorneoId(idTorneo);
 };
+
+// -----------------------------------------------------------
+// Utilidades de calendario y agrupación
+// -----------------------------------------------------------
+
+/**
+ * Normaliza un nombre de día eliminando acentos y pasando a minúsculas.
+ * Ejemplo: "miércoles" -> "miercoles"
+ */
 function normalizeDay(day) {
   return String(day || "")
     .toLowerCase()
@@ -377,6 +504,12 @@ function normalizeDay(day) {
     .replace(/\p{Diacritic}/gu, "");
 }
 
+/**
+ * Calcula la próxima fecha que coincida con el día de la semana indicado.
+ * @param {Date} from - Fecha de referencia
+ * @param {string} dayName - Nombre del día en español (lunes, martes, ...)
+ * @returns {Date} La próxima fecha que cae en ese día de la semana.
+ */
 function nextPreferredDate(from, dayName) {
   const map = {
     domingo: 0,
@@ -396,10 +529,18 @@ function nextPreferredDate(from, dayName) {
   return d;
 }
 
+/**
+ * Comprueba si un número es potencia de 2 (requerido en eliminación directa).
+ */
 function isPowerOfTwo(n) {
   return n > 1 && (n & (n - 1)) === 0;
 }
 
+/**
+ * Parsea una cadena de configuración de norma de puntuación en formato
+ * "clave=valor;clave:valor,..." y devuelve un objeto con las claves y valores.
+ * Se usa para extraer parámetros como clasifican_por_serie, rondas_por_serie, etc.
+ */
 function parseNormaConfig(norma) {
   if (!norma || typeof norma !== "string") return {};
 
@@ -421,6 +562,10 @@ function parseNormaConfig(norma) {
   return config;
 }
 
+/**
+ * Ordena un array de objetos con campo "punto" según su puntuación.
+ * @param {boolean} asc - Si es true, orden ascendente; por defecto descendente.
+ */
 function ordenarPorPunto(rows, asc = false) {
   return rows.slice().sort((a, b) => {
     const diff = asc ? Number(a.punto) - Number(b.punto) : Number(b.punto) - Number(a.punto);
@@ -429,6 +574,11 @@ function ordenarPorPunto(rows, asc = false) {
   });
 }
 
+/**
+ * Agrupa un array de IDs en grupos de tamaño tamGrupo.
+ * Si el último grupo queda con 1 participante, lo fusiona con el anterior.
+ * Filtra los grupos con menos de 2 participantes.
+ */
 function agruparParticipantes(ids, tamGrupo) {
   const grupos = [];
   for (let i = 0; i < ids.length; i += tamGrupo) {
@@ -444,6 +594,13 @@ function agruparParticipantes(ids, tamGrupo) {
   return grupos.filter((g) => g.length >= 2);
 }
 
+// -----------------------------------------------------------
+// Funciones auxiliares para partidos y árbitros (internas)
+// -----------------------------------------------------------
+
+/**
+ * Obtiene los participantes de un partido (ID de participación y puntos).
+ */
 async function getParticipantesPorPartido(client, idPartido) {
   const q = await client.query(
     `
@@ -457,6 +614,10 @@ async function getParticipantesPorPartido(client, idPartido) {
   return q.rows;
 }
 
+/**
+ * Genera la siguiente ronda en un torneo de eliminación por serie,
+ * manteniendo las mismas series (mismos participantes) que la ronda actual.
+ */
 async function generarSiguienteRondaMismasSeries({
   client,
   idTorneo,
@@ -532,6 +693,10 @@ async function generarSiguienteRondaMismasSeries({
   };
 }
 
+/**
+ * Obtiene los datos básicos de un torneo necesarios para la generación de partidos.
+ * (Usa un cliente de BD ya existente para estar dentro de una transacción)
+ */
 async function getTorneo(client, idTorneo) {
   const q = await client.query(
     `
@@ -553,6 +718,10 @@ async function getTorneo(client, idTorneo) {
   return q.rows[0];
 }
 
+/**
+ * Obtiene las participaciones en estado 'jugando' de un torneo,
+ * ordenadas por fecha de inscripción.
+ */
 async function getParticipacionesJugando(client, idTorneo) {
   const q = await client.query(
     `
@@ -566,6 +735,9 @@ async function getParticipacionesJugando(client, idTorneo) {
   return q.rows;
 }
 
+/**
+ * Crea un partido genérico (para rondas de eliminación) dentro de una transacción.
+ */
 async function crearPartido(
   client,
   { idTorneo, fecha, ronda = null, orden = null, orden_serie = 0 },
@@ -581,6 +753,9 @@ async function crearPartido(
   return q.rows[0].id_partido;
 }
 
+/**
+ * Crea un partido de liga (con jornada en lugar de ronda) dentro de una transacción.
+ */
 async function crearPartidoLiga(client, { idTorneo, fecha, jornada }) {
   const q = await client.query(
     `
@@ -593,6 +768,10 @@ async function crearPartidoLiga(client, { idTorneo, fecha, jornada }) {
   return q.rows[0].id_partido;
 }
 
+/**
+ * Inserta las participaciones (equipos) en un partido.
+ * Recibe un array de id_participacion_equipo y genera una inserción múltiple.
+ */
 async function insertarParticipacionesPartido(
   client,
   idPartido,
@@ -611,6 +790,11 @@ async function insertarParticipacionesPartido(
   );
 }
 
+/**
+ * Obtiene los árbitros asignados a un torneo.
+ * Compatibilidad: detecta si la tabla arbitro_torneo tiene columna id_torneo
+ * para filtrar por torneo o devolver todos.
+ */
 async function getArbitrosTorneo(client, idTorneo) {
   // Compatibilidad: algunos esquemas modelan árbitros globales (sin id_torneo)
   // y otros los asocian por torneo (con id_torneo). Detectamos la columna.
@@ -646,6 +830,9 @@ async function getArbitrosTorneo(client, idTorneo) {
   return q.rows.map((r) => Number(r.id_arbitro_torneo));
 }
 
+/**
+ * Asigna un árbitro a un partido. Ignora si ya estaba asignado (ON CONFLICT DO NOTHING).
+ */
 async function asignarArbitroPartido(client, { idPartido, idArbitroTorneo }) {
   await client.query(
     `
@@ -658,6 +845,10 @@ async function asignarArbitroPartido(client, { idPartido, idArbitroTorneo }) {
   );
 }
 
+/**
+ * Verifica si un árbitro pertenece a alguno de los equipos que juegan el partido.
+ * Si es así, no puede arbitrar ese partido (conflicto de intereses).
+ */
 async function arbitroParticipaEnPartido(client, { idArbitroTorneo, idPartido }) {
   // Un árbitro NO debe arbitrar si juega el partido (pertenece a un equipo participante
   // en la fecha del partido). Esta lógica funciona tanto para partidos 1v1 como multi.
@@ -681,6 +872,10 @@ async function arbitroParticipaEnPartido(client, { idArbitroTorneo, idPartido })
   return Boolean(q.rowCount);
 }
 
+/**
+ * Elige un árbitro disponible para un partido, empezando por un índice dado
+ * y rotando circularmente. Descarta árbitros que participen en el partido como jugadores.
+ */
 async function elegirArbitroDisponible(client, {
   arbitros,
   startIndex,
@@ -708,6 +903,15 @@ async function elegirArbitroDisponible(client, {
   );
 }
 
+// -----------------------------------------------------------
+// Construcción de jornadas/partidos según tipo de liga
+// -----------------------------------------------------------
+
+/**
+ * Construye las jornadas de una liga con sistema de duelo (todos contra todos).
+ * Si dobleVuelta es true, añade la segunda vuelta con los enfrentamientos invertidos.
+ * Soporta número impar de equipos (añade un "descanso" o "bye").
+ */
 function construirJornadasDuelo(participaciones, dobleVuelta = true) {
   const equipos = participaciones.slice();
   if (equipos.length < 2) return [];
@@ -737,6 +941,10 @@ function construirJornadasDuelo(participaciones, dobleVuelta = true) {
   return [...jornadasIda, ...jornadasVuelta];
 }
 
+/**
+ * Construye las jornadas de una liga multijugador con rotación simple.
+ * Cada jornada desplaza el orden de los participantes para variar los enfrentamientos.
+ */
 function construirJornadasMulti(participaciones, participantesPorPartido) {
   const totalJornadas = participaciones.length;
   const jornadas = [];
@@ -765,12 +973,20 @@ function construirJornadasMulti(participaciones, participantesPorPartido) {
   return jornadas;
 }
 
+/**
+ * Genera una clave única para un par de IDs (sin importar el orden).
+ */
 function keyPar(a, b) {
   const left = Number(a);
   const right = Number(b);
   return left < right ? `${left}-${right}` : `${right}-${left}`;
 }
 
+/**
+ * Elige un grupo balanceado de participantes para un partido multijugador.
+ * Prioriza minimizar las diferencias de apariciones, maximizar descansos
+ * y evitar repetir pares de equipos que ya han jugado juntos.
+ */
 function elegirGrupoBalanceado({
   disponibles,
   tamGrupo,
@@ -819,6 +1035,10 @@ function elegirGrupoBalanceado({
   return grupo;
 }
 
+/**
+ * Construye las jornadas de una liga multijugador con balanceo de apariciones,
+ * descansos y pares jugados. Intenta generar un número objetivo de jornadas.
+ */
 function construirJornadasMultiBalanceada(
   participaciones,
   participantesPorPartido,
@@ -877,6 +1097,16 @@ function construirJornadasMultiBalanceada(
   return jornadas;
 }
 
+// -----------------------------------------------------------
+// Generación de enfrentamientos: Liga
+// -----------------------------------------------------------
+
+/**
+ * Genera todos los partidos de un torneo de tipo Liga.
+ * Soporta duelos (1v1) y partidos multijugador (más de 2 por partido).
+ * Estrategias multi: "rotacion" o "balanceada".
+ * Asigna árbitros automáticamente evitando conflictos.
+ */
 async function generarLiga(idTorneo) {
   const client = await pool.connect();
   try {
@@ -942,6 +1172,7 @@ async function generarLiga(idTorneo) {
 
     let jornadas = [];
     if (participantesPorPartido === 2) {
+      // Duelo 1v1
       jornadas = construirJornadasDuelo(participaciones, true);
     } else {
       const estrategiaMulti = String(
@@ -958,6 +1189,7 @@ async function generarLiga(idTorneo) {
         );
 
         if (!jornadas.length) {
+          // Fallback a rotación si la balanceada no generó nada
           jornadas = construirJornadasMulti(
             participaciones,
             participantesPorPartido,
@@ -1013,6 +1245,14 @@ async function generarLiga(idTorneo) {
   }
 }
 
+// -----------------------------------------------------------
+// Generación de enfrentamientos: Eliminación directa
+// -----------------------------------------------------------
+
+/**
+ * Genera los partidos de la primera ronda de un torneo de eliminación directa.
+ * Requiere que el número de equipos sea potencia de 2.
+ */
 async function generarEliminacion(idTorneo) {
   const client = await pool.connect();
   try {
@@ -1098,6 +1338,15 @@ async function generarEliminacion(idTorneo) {
   }
 }
 
+// -----------------------------------------------------------
+// Generación de enfrentamientos: Eliminación multi (series, etc.)
+// -----------------------------------------------------------
+
+/**
+ * Genera la primera ronda de un torneo de eliminación multijugador
+ * (Eliminación por serie, Serie + final, Eliminatorias por rondas, Eliminación progresiva).
+ * Soporta límite de equipos y agrupación en series.
+ */
 async function generarEliminacionMultiInicio(idTorneo, tipoEsperado) {
   const client = await pool.connect();
   try {
@@ -1205,6 +1454,27 @@ async function generarEliminacionMultiInicio(idTorneo, tipoEsperado) {
   }
 }
 
+// -----------------------------------------------------------
+// Avance de ronda en torneos de eliminación
+// -----------------------------------------------------------
+
+/**
+ * Avanza una ronda en un torneo de eliminación (cualquier tipo).
+ *
+ * Realiza las siguientes acciones:
+ *  1. Verifica que todos los partidos de la ronda actual estén acabados.
+ *  2. Determina los clasificados según el tipo de torneo y la norma de puntuación.
+ *  3. Elimina a los participantes no clasificados.
+ *  4. Si solo queda uno, lo corona campeón y finaliza el torneo.
+ *  5. Si no, genera los partidos de la siguiente ronda con árbitros asignados.
+ *
+ * Soporta:
+ *  - Eliminación directa (1v1, potencia de 2)
+ *  - Eliminación por serie (multijugador, subrondas)
+ *  - Serie + final (con tiempos)
+ *  - Eliminatorias por rondas
+ *  - Eliminación progresiva (porcentaje de eliminación)
+ */
 async function avanzarRondaEliminacion(idTorneo) {
   const client = await pool.connect();
   try {
@@ -1247,7 +1517,7 @@ async function avanzarRondaEliminacion(idTorneo) {
       [idTorneo, rondaActual],
     );
     const partidos = partidosQ.rows;
-    if (partidos.some((p) => p.estado !== "acabado")) {
+    if (partidos.some((p) => !["acabado", "cancelado"].includes(p.estado))) {
       throw new Error(
         "Todos los partidos de la ronda actual deben estar acabados",
       );
@@ -1257,6 +1527,7 @@ async function avanzarRondaEliminacion(idTorneo) {
     const criterioAsc = String(normaConfig.criterio || "desc").toLowerCase() === "asc";
     const tamGrupo = Number(torneo.participantes_por_partido || 2);
 
+    // --- Caso especial: Eliminación por serie ---
     if (torneo.tipo === "Eliminación por serie") {
       if (!Number.isInteger(tamGrupo) || tamGrupo <= 2) {
         throw new Error("El tipo 'Eliminación por serie' requiere participantes_por_partido > 2");
@@ -1279,6 +1550,7 @@ async function avanzarRondaEliminacion(idTorneo) {
       const ultimaSubRondaSerie = subRondaActual === rondasPorSerie;
 
       if (!ultimaSubRondaSerie) {
+        // Aún no se han jugado todas las subrondas de la serie: repetir enfrentamientos
         const repeticion = await generarSiguienteRondaMismasSeries({
           client,
           idTorneo,
@@ -1302,6 +1574,7 @@ async function avanzarRondaEliminacion(idTorneo) {
         };
       }
 
+      // Última subronda de la serie: determinar clasificados
       const inicioBloque = rondaActual - (rondasPorSerie - 1);
       const rankingRonda = [];
 
@@ -1361,7 +1634,6 @@ async function avanzarRondaEliminacion(idTorneo) {
       );
       const totalActuales = participantesActuales.length;
 
-      // En etapas intermedias clasifica por serie; en etapa final queda campeón.
       const finalistas = totalActuales <= tamGrupo;
       const clasifPorSerieCfg = Number(
         normaConfig.clasifican_por_serie || normaConfig.clasificados_por_serie || Math.ceil(tamGrupo / 2),
@@ -1427,7 +1699,7 @@ async function avanzarRondaEliminacion(idTorneo) {
       const nuevosPartidos = [];
       for (let idxSerie = 0; idxSerie < gruposSiguiente.length; idxSerie++) {
         const grupo = gruposSiguiente[idxSerie];
-        const orden_serie = idxSerie + 1; // Nueva serie en siguiente ronda
+        const orden_serie = idxSerie + 1;
         const fecha = nextPreferredDate(cursor, dias[idxDia % dias.length]);
         cursor = new Date(fecha.getTime() + 24 * 60 * 60 * 1000);
         idxDia++;
@@ -1437,7 +1709,7 @@ async function avanzarRondaEliminacion(idTorneo) {
           fecha,
           ronda: nuevaRonda,
           orden,
-          orden_serie, // Rastrar nueva serie
+          orden_serie,
         });
         await insertarParticipacionesPartido(client, idPartidoNuevo, grupo);
 
@@ -1469,6 +1741,7 @@ async function avanzarRondaEliminacion(idTorneo) {
       };
     }
 
+    // --- Resto de tipos de eliminación (directa, serie+final, eliminatorias, progresiva) ---
     const rankingRonda = [];
     const ganadores = [];
     for (const p of partidos) {
@@ -1702,6 +1975,14 @@ async function avanzarRondaEliminacion(idTorneo) {
   }
 }
 
+// -----------------------------------------------------------
+// Despachador de generación de enfrentamientos
+// -----------------------------------------------------------
+
+/**
+ * Función principal para generar enfrentamientos de un torneo.
+ * Determina el tipo de torneo y delega en la función correspondiente.
+ */
 async function generarEnfrentamientos(idTorneo) {
   const client = await pool.connect();
   try {
@@ -1739,6 +2020,9 @@ async function generarEnfrentamientos(idTorneo) {
   }
 }
 
+/**
+ * Obtiene las participaciones de un torneo (todos los estados).
+ */
 const getParticipacionesTorneo = async (idTorneo) => {
   const result = await pool.query(
     `SELECT

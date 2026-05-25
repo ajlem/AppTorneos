@@ -1,3 +1,12 @@
+/**
+ * Rutas de Notificaciones
+ * =======================
+ * CRUD de notificaciones: creación, consulta por usuario, consulta general,
+ * marcado como leída y eliminación.
+ *
+ * MEJORABLE (AUTH): Ninguna ruta está protegida con autenticación.
+ */
+
 const express = require("express");
 const router = express.Router();
 const notificacionesController = require("../controllers/notificaciones.controller");
@@ -8,7 +17,7 @@ router.post("/", notificacionesController.crearNotificacion);
 // Consultar notificaciones de un usuario
 router.get("/usuario/:idUsuario", notificacionesController.getNotificacionesUsuario);
 
-// Consultar notificaciones con filtros
+// Consultar notificaciones con filtros (genérico, sin límites)
 router.get("/", notificacionesController.getNotificaciones);
 
 // Marcar como leída

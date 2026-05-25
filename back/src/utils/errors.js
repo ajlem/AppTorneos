@@ -1,3 +1,14 @@
+/**
+ * Utilidades de errores
+ * =====================
+ * Define una clase AppError para errores controlados de aplicación
+ * y una función para traducir errores de PostgreSQL a AppError.
+ */
+
+/**
+ * Clase para errores de aplicación con código HTTP y detalles opcionales.
+ * Extiende Error nativo.
+ */
 class AppError extends Error {
   constructor(statusCode, message, details) {
     super(message);
@@ -6,6 +17,17 @@ class AppError extends Error {
   }
 }
 
+/**
+ * Intenta mapear un error de base de datos (PostgreSQL) a una AppError.
+ * Solo maneja algunos códigos comunes:
+ *   - 23505: unique_violation (conflicto 409)
+ *   - 23503: foreign_key_violation (referencia inválida 400)
+ *   - 22P02: invalid_text_representation (tipo de dato inválido 400)
+ * Si no reconoce el código, devuelve null para que el error handler lo trate como 500.
+ *
+ * @param {Error} error - Error lanzado por pg
+ * @returns {AppError|null}
+ */
 const mapDatabaseError = (error) => {
   if (!error || !error.code) {
     return null;

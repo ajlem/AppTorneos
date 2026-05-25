@@ -8,17 +8,24 @@ import 'package:front/features/torneos/domain/torneo_enfrentamientos_result.dart
 import 'package:front/features/torneos/domain/torneo_formulario.dart';
 import 'package:front/features/torneos/domain/torneo_partidos.dart';
 
+/// API para gestionar torneos: CRUD, clasificación, partidos, enfrentamientos, solicitudes, etc.
 class TorneosApi {
   final AppTorneosApiClient _api;
 
+  /// Cache de los últimos torneos obtenidos con [fetchTorneos].
   List<Torneo> lastTorneos = const <Torneo>[];
+
+  /// Cache de los metadatos de la última consulta de torneos.
   Map<String, dynamic>? lastMeta;
 
+  /// Crea una instancia de [TorneosApi] con la URL base y un cliente HTTP opcional.
   TorneosApi({required this.baseUrl, http.Client? client})
-    : _api = AppTorneosApiClient(baseUrl: baseUrl, client: client);
+      : _api = AppTorneosApiClient(baseUrl: baseUrl, client: client);
 
+  /// URL base del backend.
   final String baseUrl;
 
+  /// Lista torneos con filtros opcionales y paginación.
   Future<ApiResponse<List<Torneo>>> listTorneos({
     int? limit,
     int? offset,
@@ -52,6 +59,9 @@ class TorneosApi {
     return ApiResponse<List<Torneo>>(data: torneos, meta: res.meta);
   }
 
+  /// Obtiene todos los torneos y actualiza los caches [lastTorneos] y [lastMeta].
+  ///
+  /// Este método es una versión simplificada sin parámetros, útil para precargar datos.
   Future<List<Torneo>> fetchTorneos() async {
     final res = await _api.getRaw('/torneos');
     final data = res.data;
@@ -79,6 +89,7 @@ class TorneosApi {
     return torneos;
   }
 
+  /// Obtiene un torneo por su ID.
   Future<Torneo> fetchTorneoById(int idTorneo) async {
     final res = await _api.getRaw('/torneos/$idTorneo');
     final data = res.data;
@@ -88,6 +99,7 @@ class TorneosApi {
     return Torneo.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Obtiene la clasificación de un torneo.
   Future<TorneoClasificacion> fetchClasificacionTorneo(int idTorneo) async {
     final res = await _api.getRaw('/torneos/$idTorneo/clasificacion');
     final data = res.data;
@@ -99,6 +111,7 @@ class TorneosApi {
     return TorneoClasificacion.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Obtiene los partidos de un torneo.
   Future<TorneoPartidos> fetchPartidosTorneo(int idTorneo) async {
     final res = await _api.getRaw('/torneos/$idTorneo/partidos');
     final data = res.data;
@@ -110,6 +123,7 @@ class TorneosApi {
     return TorneoPartidos.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Crea un nuevo torneo.
   Future<Torneo> createTorneo(TorneoCreate payload) async {
     final res = await _api.postRaw('/torneos', body: payload.toJson());
     final data = res.data;
@@ -119,6 +133,7 @@ class TorneosApi {
     return Torneo.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Actualiza un torneo existente. Opcionalmente incluye token de autorización.
   Future<Torneo> updateTorneo(
     int idTorneo,
     TorneoUpdate payload, {
@@ -136,6 +151,9 @@ class TorneosApi {
     return Torneo.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Elimina un torneo.
+  ///
+  /// Retorna `true` si se eliminó correctamente (según campo `deleted`).
   Future<bool> deleteTorneo(int idTorneo) async {
     final res = await _api.deleteRaw('/torneos/$idTorneo');
     final data = res.data;
@@ -146,6 +164,7 @@ class TorneosApi {
     return true;
   }
 
+  /// Obtiene el formulario asociado a un torneo.
   Future<TorneoFormulario> getFormularioTorneo(int idTorneo) async {
     final res = await _api.getRaw('/torneos/$idTorneo/formulario');
     final data = res.data;
@@ -157,6 +176,7 @@ class TorneosApi {
     return TorneoFormulario.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Actualiza el formulario de un torneo.
   Future<TorneoFormulario> updateFormularioTorneo({
     required int idTorneo,
     required UpdateFormularioPayload payload,
@@ -174,6 +194,7 @@ class TorneosApi {
     return TorneoFormulario.fromJson(Map<String, dynamic>.from(data));
   }
 
+  /// Genera los enfrentamientos para un torneo (fase de grupos o todos contra todos).
   Future<TorneoEnfrentamientosResult> generarEnfrentamientos(
     int idTorneo,
   ) async {
@@ -191,7 +212,7 @@ class TorneosApi {
     );
   }
 
-  /// Envía una solicitud de unión a un torneo
+  /// Envía una solicitud de unión a un torneo.
   Future<Map<String, dynamic>> enviarSolicitudUnirse({
     required int idTorneo,
     required int idEquipo,
@@ -210,8 +231,7 @@ class TorneosApi {
     throw const FormatException('Respuesta inesperada al enviar solicitud');
   }
 
-
-    /// Obtiene las solicitudes de inscripción de un torneo con estado opcional
+  /// Obtiene las solicitudes de inscripción de un torneo con estado opcional.
   Future<List<Map<String, dynamic>>> getSolicitudesInscripcion(int idTorneo, {String? estado}) async {
     final res = await _api.getRaw(
       '/torneos/$idTorneo/solicitudes',
@@ -223,7 +243,7 @@ class TorneosApi {
     return [];
   }
 
-    /// Responde a una solicitud de inscripción (aceptar o denegar)
+  /// Responde a una solicitud de inscripción (aceptar o denegar).
   Future<Map<String, dynamic>> responderSolicitudInscripcion({
     required int idParticipacionEquipo,
     required bool aceptar,
@@ -238,6 +258,7 @@ class TorneosApi {
     throw const FormatException('Respuesta inesperada al responder solicitud');
   }
 
+  /// Genera el bracket de eliminación directa para un torneo.
   Future<TorneoEnfrentamientosResult> generarBracketEliminacion(
     int idTorneo,
   ) async {
@@ -255,6 +276,7 @@ class TorneosApi {
     );
   }
 
+  /// Avanza la ronda en un bracket de eliminación directa.
   Future<TorneoEnfrentamientosResult> avanzarRondaEliminacion(
     int idTorneo,
   ) async {
@@ -272,7 +294,7 @@ class TorneosApi {
     );
   }
 
-  /// Obtiene las participaciones (equipos inscritos) de un torneo
+  /// Obtiene las participaciones (equipos inscritos) de un torneo.
   Future<List<Map<String, dynamic>>> getParticipacionesTorneo(int idTorneo) async {
     final res = await _api.getRaw('/torneos/$idTorneo/participaciones');
     if (res.data is List) {
@@ -281,7 +303,7 @@ class TorneosApi {
     return [];
   }
 
-  /// Elimina una participación (equipo del torneo)
+  /// Elimina una participación (equipo del torneo).
   Future<void> deleteParticipacion(
     int idParticipacionEquipo, {
     String? token,
