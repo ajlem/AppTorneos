@@ -1,0 +1,2716 @@
+
+========================================
+2026-05-25T14:02:48.942Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/37
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "37",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-01T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:48.992Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/37/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 13,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 20,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 37,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 13,
+        "punto_partido": 2,
+        "puntuacion_torneo": 3
+      },
+      {
+        "id_participacion_equipo": 20,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "13",
+        "equipo_nombre": "Real Madrid CF",
+        "elo_anterior": 1400,
+        "elo_nuevo": 1409,
+        "delta": 9,
+        "posicion_esperada": 1.3,
+        "posicion_real": 1,
+        "score_esperado": 0.7034,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "20",
+        "equipo_nombre": "Real Sociedad",
+        "elo_anterior": 1250,
+        "elo_nuevo": 1241,
+        "delta": -9,
+        "posicion_esperada": 1.7,
+        "posicion_real": 2,
+        "score_esperado": 0.2966,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.006Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/38
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "38",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-01T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.034Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/38/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 14,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 19,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 38,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 14,
+        "punto_partido": 2,
+        "puntuacion_torneo": 3
+      },
+      {
+        "id_participacion_equipo": 19,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "14",
+        "equipo_nombre": "FC Barcelona",
+        "elo_anterior": 1400,
+        "elo_nuevo": 1409,
+        "delta": 9,
+        "posicion_esperada": 1.3,
+        "posicion_real": 1,
+        "score_esperado": 0.7034,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "19",
+        "equipo_nombre": "Villarreal CF",
+        "elo_anterior": 1250,
+        "elo_nuevo": 1241,
+        "delta": -9,
+        "posicion_esperada": 1.7,
+        "posicion_real": 2,
+        "score_esperado": 0.2966,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.048Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/39
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "39",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-01T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.081Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/39/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 15,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 18,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 39,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 15,
+        "punto_partido": 2,
+        "puntuacion_torneo": 3
+      },
+      {
+        "id_participacion_equipo": 18,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "15",
+        "equipo_nombre": "Atlético Madrid",
+        "elo_anterior": 1350,
+        "elo_nuevo": 1362,
+        "delta": 12,
+        "posicion_esperada": 1.36,
+        "posicion_real": 1,
+        "score_esperado": 0.6401,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "18",
+        "equipo_nombre": "Athletic Bilbao",
+        "elo_anterior": 1250,
+        "elo_nuevo": 1238,
+        "delta": -12,
+        "posicion_esperada": 1.64,
+        "posicion_real": 2,
+        "score_esperado": 0.3599,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.094Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/40
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "40",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-01T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.127Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/40/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 16,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 17,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 40,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 16,
+        "punto_partido": 2,
+        "puntuacion_torneo": 3
+      },
+      {
+        "id_participacion_equipo": 17,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "16",
+        "equipo_nombre": "Valencia CF",
+        "elo_anterior": 1300,
+        "elo_nuevo": 1316,
+        "delta": 16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 1,
+        "score_esperado": 0.5,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "17",
+        "equipo_nombre": "Sevilla FC",
+        "elo_anterior": 1300,
+        "elo_nuevo": 1284,
+        "delta": -16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 2,
+        "score_esperado": 0.5,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.139Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/41
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "41",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-09T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.172Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/41/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 13,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 19,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 41,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 13,
+        "punto_partido": 2,
+        "puntuacion_torneo": 6
+      },
+      {
+        "id_participacion_equipo": 19,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "13",
+        "equipo_nombre": "Real Madrid CF",
+        "elo_anterior": 1409,
+        "elo_nuevo": 1418,
+        "delta": 9,
+        "posicion_esperada": 1.28,
+        "posicion_real": 1,
+        "score_esperado": 0.7245,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "19",
+        "equipo_nombre": "Villarreal CF",
+        "elo_anterior": 1241,
+        "elo_nuevo": 1232,
+        "delta": -9,
+        "posicion_esperada": 1.72,
+        "posicion_real": 2,
+        "score_esperado": 0.2755,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.185Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/42
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "42",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-09T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.217Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/42/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 18,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 20,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 42,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 18,
+        "punto_partido": 2,
+        "puntuacion_torneo": 3
+      },
+      {
+        "id_participacion_equipo": 20,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "20",
+        "equipo_nombre": "Real Sociedad",
+        "elo_anterior": 1241,
+        "elo_nuevo": 1225,
+        "delta": -16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 2,
+        "score_esperado": 0.5043,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "18",
+        "equipo_nombre": "Athletic Bilbao",
+        "elo_anterior": 1238,
+        "elo_nuevo": 1254,
+        "delta": 16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 1,
+        "score_esperado": 0.4957,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.231Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/43
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "43",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-09T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.301Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/43/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 14,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 17,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 43,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 14,
+        "punto_partido": 2,
+        "puntuacion_torneo": 6
+      },
+      {
+        "id_participacion_equipo": 17,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "14",
+        "equipo_nombre": "FC Barcelona",
+        "elo_anterior": 1409,
+        "elo_nuevo": 1419,
+        "delta": 10,
+        "posicion_esperada": 1.33,
+        "posicion_real": 1,
+        "score_esperado": 0.6725,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "17",
+        "equipo_nombre": "Sevilla FC",
+        "elo_anterior": 1284,
+        "elo_nuevo": 1274,
+        "delta": -10,
+        "posicion_esperada": 1.67,
+        "posicion_real": 2,
+        "score_esperado": 0.3275,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.325Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/44
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "44",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-09T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.371Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/44/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 15,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 16,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 44,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 15,
+        "punto_partido": 2,
+        "puntuacion_torneo": 6
+      },
+      {
+        "id_participacion_equipo": 16,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "15",
+        "equipo_nombre": "Atlético Madrid",
+        "elo_anterior": 1362,
+        "elo_nuevo": 1376,
+        "delta": 14,
+        "posicion_esperada": 1.43,
+        "posicion_real": 1,
+        "score_esperado": 0.5658,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "16",
+        "equipo_nombre": "Valencia CF",
+        "elo_anterior": 1316,
+        "elo_nuevo": 1302,
+        "delta": -14,
+        "posicion_esperada": 1.57,
+        "posicion_real": 2,
+        "score_esperado": 0.4342,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.387Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/45
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "45",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-17T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.423Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/45/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 13,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 18,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 45,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 13,
+        "punto_partido": 2,
+        "puntuacion_torneo": 9
+      },
+      {
+        "id_participacion_equipo": 18,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "13",
+        "equipo_nombre": "Real Madrid CF",
+        "elo_anterior": 1418,
+        "elo_nuevo": 1427,
+        "delta": 9,
+        "posicion_esperada": 1.28,
+        "posicion_real": 1,
+        "score_esperado": 0.7199,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "18",
+        "equipo_nombre": "Athletic Bilbao",
+        "elo_anterior": 1254,
+        "elo_nuevo": 1245,
+        "delta": -9,
+        "posicion_esperada": 1.72,
+        "posicion_real": 2,
+        "score_esperado": 0.2801,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.442Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/46
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "46",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-17T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.481Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/46/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 17,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 19,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 46,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 17,
+        "punto_partido": 2,
+        "puntuacion_torneo": 3
+      },
+      {
+        "id_participacion_equipo": 19,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "19",
+        "equipo_nombre": "Villarreal CF",
+        "elo_anterior": 1232,
+        "elo_nuevo": 1218,
+        "delta": -14,
+        "posicion_esperada": 1.56,
+        "posicion_real": 2,
+        "score_esperado": 0.4398,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "17",
+        "equipo_nombre": "Sevilla FC",
+        "elo_anterior": 1274,
+        "elo_nuevo": 1288,
+        "delta": 14,
+        "posicion_esperada": 1.44,
+        "posicion_real": 1,
+        "score_esperado": 0.5602,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.495Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/47
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "47",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-17T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.523Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/47/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 16,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 20,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 47,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 16,
+        "punto_partido": 2,
+        "puntuacion_torneo": 6
+      },
+      {
+        "id_participacion_equipo": 20,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "20",
+        "equipo_nombre": "Real Sociedad",
+        "elo_anterior": 1225,
+        "elo_nuevo": 1212,
+        "delta": -13,
+        "posicion_esperada": 1.61,
+        "posicion_real": 2,
+        "score_esperado": 0.391,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "16",
+        "equipo_nombre": "Valencia CF",
+        "elo_anterior": 1302,
+        "elo_nuevo": 1315,
+        "delta": 13,
+        "posicion_esperada": 1.39,
+        "posicion_real": 1,
+        "score_esperado": 0.609,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.538Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/48
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "48",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-17T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.572Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/48/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 14,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 15,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 48,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 14,
+        "punto_partido": 2,
+        "puntuacion_torneo": 9
+      },
+      {
+        "id_participacion_equipo": 15,
+        "punto_partido": 1,
+        "puntuacion_torneo": 6
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "14",
+        "equipo_nombre": "FC Barcelona",
+        "elo_anterior": 1419,
+        "elo_nuevo": 1433,
+        "delta": 14,
+        "posicion_esperada": 1.44,
+        "posicion_real": 1,
+        "score_esperado": 0.5616,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "15",
+        "equipo_nombre": "Atlético Madrid",
+        "elo_anterior": 1376,
+        "elo_nuevo": 1362,
+        "delta": -14,
+        "posicion_esperada": 1.56,
+        "posicion_real": 2,
+        "score_esperado": 0.4384,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.585Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/49
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "49",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-25T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.616Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/49/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 13,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 17,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 49,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 13,
+        "punto_partido": 2,
+        "puntuacion_torneo": 12
+      },
+      {
+        "id_participacion_equipo": 17,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "13",
+        "equipo_nombre": "Real Madrid CF",
+        "elo_anterior": 1427,
+        "elo_nuevo": 1437,
+        "delta": 10,
+        "posicion_esperada": 1.31,
+        "posicion_real": 1,
+        "score_esperado": 0.69,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "17",
+        "equipo_nombre": "Sevilla FC",
+        "elo_anterior": 1288,
+        "elo_nuevo": 1278,
+        "delta": -10,
+        "posicion_esperada": 1.69,
+        "posicion_real": 2,
+        "score_esperado": 0.31,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.630Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/50
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "50",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-25T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.666Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/50/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 16,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 18,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 50,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 16,
+        "punto_partido": 2,
+        "puntuacion_torneo": 9
+      },
+      {
+        "id_participacion_equipo": 18,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "18",
+        "equipo_nombre": "Athletic Bilbao",
+        "elo_anterior": 1245,
+        "elo_nuevo": 1232,
+        "delta": -13,
+        "posicion_esperada": 1.6,
+        "posicion_real": 2,
+        "score_esperado": 0.4006,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "16",
+        "equipo_nombre": "Valencia CF",
+        "elo_anterior": 1315,
+        "elo_nuevo": 1328,
+        "delta": 13,
+        "posicion_esperada": 1.4,
+        "posicion_real": 1,
+        "score_esperado": 0.5994,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.681Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/51
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "51",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-25T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.716Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/51/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 15,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 19,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 51,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 15,
+        "punto_partido": 2,
+        "puntuacion_torneo": 9
+      },
+      {
+        "id_participacion_equipo": 19,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "19",
+        "equipo_nombre": "Villarreal CF",
+        "elo_anterior": 1218,
+        "elo_nuevo": 1208,
+        "delta": -10,
+        "posicion_esperada": 1.7,
+        "posicion_real": 2,
+        "score_esperado": 0.3039,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "15",
+        "equipo_nombre": "Atlético Madrid",
+        "elo_anterior": 1362,
+        "elo_nuevo": 1372,
+        "delta": 10,
+        "posicion_esperada": 1.3,
+        "posicion_real": 1,
+        "score_esperado": 0.6961,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.730Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/52
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "52",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-06-25T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.760Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/52/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 14,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 20,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 52,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 14,
+        "punto_partido": 2,
+        "puntuacion_torneo": 12
+      },
+      {
+        "id_participacion_equipo": 20,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "20",
+        "equipo_nombre": "Real Sociedad",
+        "elo_anterior": 1212,
+        "elo_nuevo": 1205,
+        "delta": -7,
+        "posicion_esperada": 1.78,
+        "posicion_real": 2,
+        "score_esperado": 0.2189,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "14",
+        "equipo_nombre": "FC Barcelona",
+        "elo_anterior": 1433,
+        "elo_nuevo": 1440,
+        "delta": 7,
+        "posicion_esperada": 1.22,
+        "posicion_real": 1,
+        "score_esperado": 0.7811,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.774Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/53
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "53",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-03T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.808Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/53/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 13,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 16,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 53,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 13,
+        "punto_partido": 2,
+        "puntuacion_torneo": 15
+      },
+      {
+        "id_participacion_equipo": 16,
+        "punto_partido": 1,
+        "puntuacion_torneo": 9
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "13",
+        "equipo_nombre": "Real Madrid CF",
+        "elo_anterior": 1437,
+        "elo_nuevo": 1448,
+        "delta": 11,
+        "posicion_esperada": 1.35,
+        "posicion_real": 1,
+        "score_esperado": 0.6519,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "16",
+        "equipo_nombre": "Valencia CF",
+        "elo_anterior": 1328,
+        "elo_nuevo": 1317,
+        "delta": -11,
+        "posicion_esperada": 1.65,
+        "posicion_real": 2,
+        "score_esperado": 0.3481,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.831Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/54
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "54",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-03T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.863Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/54/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 15,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 17,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 54,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 15,
+        "punto_partido": 2,
+        "puntuacion_torneo": 12
+      },
+      {
+        "id_participacion_equipo": 17,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "17",
+        "equipo_nombre": "Sevilla FC",
+        "elo_anterior": 1278,
+        "elo_nuevo": 1266,
+        "delta": -12,
+        "posicion_esperada": 1.63,
+        "posicion_real": 2,
+        "score_esperado": 0.3679,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "15",
+        "equipo_nombre": "Atlético Madrid",
+        "elo_anterior": 1372,
+        "elo_nuevo": 1384,
+        "delta": 12,
+        "posicion_esperada": 1.37,
+        "posicion_real": 1,
+        "score_esperado": 0.6321,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.877Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/55
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "55",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-03T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.912Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/55/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 14,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 18,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 55,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 14,
+        "punto_partido": 2,
+        "puntuacion_torneo": 15
+      },
+      {
+        "id_participacion_equipo": 18,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "18",
+        "equipo_nombre": "Athletic Bilbao",
+        "elo_anterior": 1232,
+        "elo_nuevo": 1225,
+        "delta": -7,
+        "posicion_esperada": 1.77,
+        "posicion_real": 2,
+        "score_esperado": 0.2319,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "14",
+        "equipo_nombre": "FC Barcelona",
+        "elo_anterior": 1440,
+        "elo_nuevo": 1447,
+        "delta": 7,
+        "posicion_esperada": 1.23,
+        "posicion_real": 1,
+        "score_esperado": 0.7681,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.926Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/56
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "56",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-03T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.958Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/56/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 19,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 20,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 56,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 19,
+        "punto_partido": 2,
+        "puntuacion_torneo": 3
+      },
+      {
+        "id_participacion_equipo": 20,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "19",
+        "equipo_nombre": "Villarreal CF",
+        "elo_anterior": 1208,
+        "elo_nuevo": 1224,
+        "delta": 16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 1,
+        "score_esperado": 0.5043,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "20",
+        "equipo_nombre": "Real Sociedad",
+        "elo_anterior": 1205,
+        "elo_nuevo": 1189,
+        "delta": -16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 2,
+        "score_esperado": 0.4957,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:49.973Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/57
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "57",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-11T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.009Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/57/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 13,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 15,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 57,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 13,
+        "punto_partido": 2,
+        "puntuacion_torneo": 18
+      },
+      {
+        "id_participacion_equipo": 15,
+        "punto_partido": 1,
+        "puntuacion_torneo": 12
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "13",
+        "equipo_nombre": "Real Madrid CF",
+        "elo_anterior": 1448,
+        "elo_nuevo": 1461,
+        "delta": 13,
+        "posicion_esperada": 1.41,
+        "posicion_real": 1,
+        "score_esperado": 0.5911,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "15",
+        "equipo_nombre": "Atlético Madrid",
+        "elo_anterior": 1384,
+        "elo_nuevo": 1371,
+        "delta": -13,
+        "posicion_esperada": 1.59,
+        "posicion_real": 2,
+        "score_esperado": 0.4089,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.022Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/58
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "58",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-11T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.049Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/58/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 14,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 16,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 58,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 14,
+        "punto_partido": 2,
+        "puntuacion_torneo": 18
+      },
+      {
+        "id_participacion_equipo": 16,
+        "punto_partido": 1,
+        "puntuacion_torneo": 9
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "16",
+        "equipo_nombre": "Valencia CF",
+        "elo_anterior": 1317,
+        "elo_nuevo": 1307,
+        "delta": -10,
+        "posicion_esperada": 1.68,
+        "posicion_real": 2,
+        "score_esperado": 0.3212,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "14",
+        "equipo_nombre": "FC Barcelona",
+        "elo_anterior": 1447,
+        "elo_nuevo": 1457,
+        "delta": 10,
+        "posicion_esperada": 1.32,
+        "posicion_real": 1,
+        "score_esperado": 0.6788,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.062Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/59
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "59",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-11T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.090Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/59/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 17,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 20,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 59,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 17,
+        "punto_partido": 2,
+        "puntuacion_torneo": 6
+      },
+      {
+        "id_participacion_equipo": 20,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "17",
+        "equipo_nombre": "Sevilla FC",
+        "elo_anterior": 1266,
+        "elo_nuevo": 1279,
+        "delta": 13,
+        "posicion_esperada": 1.39,
+        "posicion_real": 1,
+        "score_esperado": 0.609,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "20",
+        "equipo_nombre": "Real Sociedad",
+        "elo_anterior": 1189,
+        "elo_nuevo": 1176,
+        "delta": -13,
+        "posicion_esperada": 1.61,
+        "posicion_real": 2,
+        "score_esperado": 0.391,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.107Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/60
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "60",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-11T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.136Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/60/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 18,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 19,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 60,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 18,
+        "punto_partido": 2,
+        "puntuacion_torneo": 6
+      },
+      {
+        "id_participacion_equipo": 19,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "18",
+        "equipo_nombre": "Athletic Bilbao",
+        "elo_anterior": 1225,
+        "elo_nuevo": 1241,
+        "delta": 16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 1,
+        "score_esperado": 0.5014,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "19",
+        "equipo_nombre": "Villarreal CF",
+        "elo_anterior": 1224,
+        "elo_nuevo": 1208,
+        "delta": -16,
+        "posicion_esperada": 1.5,
+        "posicion_real": 2,
+        "score_esperado": 0.4986,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.150Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/61
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "61",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-19T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.177Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/61/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 13,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 14,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 61,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 13,
+        "punto_partido": 2,
+        "puntuacion_torneo": 21
+      },
+      {
+        "id_participacion_equipo": 14,
+        "punto_partido": 1,
+        "puntuacion_torneo": 18
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "13",
+        "equipo_nombre": "Real Madrid CF",
+        "elo_anterior": 1461,
+        "elo_nuevo": 1477,
+        "delta": 16,
+        "posicion_esperada": 1.49,
+        "posicion_real": 1,
+        "score_esperado": 0.5058,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "14",
+        "equipo_nombre": "FC Barcelona",
+        "elo_anterior": 1457,
+        "elo_nuevo": 1441,
+        "delta": -16,
+        "posicion_esperada": 1.51,
+        "posicion_real": 2,
+        "score_esperado": 0.4942,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.189Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/62
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "62",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-19T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.219Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/62/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 15,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 20,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 62,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 15,
+        "punto_partido": 2,
+        "puntuacion_torneo": 15
+      },
+      {
+        "id_participacion_equipo": 20,
+        "punto_partido": 1,
+        "puntuacion_torneo": 0
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "15",
+        "equipo_nombre": "Atlético Madrid",
+        "elo_anterior": 1371,
+        "elo_nuevo": 1379,
+        "delta": 8,
+        "posicion_esperada": 1.25,
+        "posicion_real": 1,
+        "score_esperado": 0.7545,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "20",
+        "equipo_nombre": "Real Sociedad",
+        "elo_anterior": 1176,
+        "elo_nuevo": 1168,
+        "delta": -8,
+        "posicion_esperada": 1.75,
+        "posicion_real": 2,
+        "score_esperado": 0.2455,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.234Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/63
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "63",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-19T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.268Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/63/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 16,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 19,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 63,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 16,
+        "punto_partido": 2,
+        "puntuacion_torneo": 12
+      },
+      {
+        "id_participacion_equipo": 19,
+        "punto_partido": 1,
+        "puntuacion_torneo": 3
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "19",
+        "equipo_nombre": "Villarreal CF",
+        "elo_anterior": 1208,
+        "elo_nuevo": 1196,
+        "delta": -12,
+        "posicion_esperada": 1.64,
+        "posicion_real": 2,
+        "score_esperado": 0.3613,
+        "score_real": 0
+      },
+      {
+        "id_equipo": "16",
+        "equipo_nombre": "Valencia CF",
+        "elo_anterior": 1307,
+        "elo_nuevo": 1319,
+        "delta": 12,
+        "posicion_esperada": 1.36,
+        "posicion_real": 1,
+        "score_esperado": 0.6387,
+        "score_real": 1
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.282Z
+========================================
+METHOD: PUT
+ENDPOINT: partidos/64
+
+REQUEST PAYLOAD:
+{
+  "estado": "acabado"
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": "64",
+    "id_torneo": "2",
+    "torneo_nombre": "Liga Futbol Test",
+    "fecha_hora": "2026-07-19T14:02:40.637Z",
+    "lugar": null,
+    "estado": "acabado"
+  },
+  "meta": null
+}
+
+========================================
+2026-05-25T14:02:50.313Z
+========================================
+METHOD: POST
+ENDPOINT: partidos/64/puntuaciones
+
+REQUEST PAYLOAD:
+{
+  "puntuaciones": [
+    {
+      "id_participacion_equipo": 17,
+      "punto": 2
+    },
+    {
+      "id_participacion_equipo": 18,
+      "punto": 1
+    }
+  ],
+  "id_arbitro_torneo": 1
+}
+
+RESPONSE:
+{
+  "ok": true,
+  "data": {
+    "id_partido": 64,
+    "id_torneo": "2",
+    "puntuaciones_actualizadas": [
+      {
+        "id_participacion_equipo": 17,
+        "punto_partido": 2,
+        "puntuacion_torneo": 9
+      },
+      {
+        "id_participacion_equipo": 18,
+        "punto_partido": 1,
+        "puntuacion_torneo": 6
+      }
+    ],
+    "id_arbitro_torneo": 1,
+    "elo_aplicado": true,
+    "elo_actualizado": [
+      {
+        "id_equipo": "17",
+        "equipo_nombre": "Sevilla FC",
+        "elo_anterior": 1279,
+        "elo_nuevo": 1293,
+        "delta": 14,
+        "posicion_esperada": 1.45,
+        "posicion_real": 1,
+        "score_esperado": 0.5545,
+        "score_real": 1
+      },
+      {
+        "id_equipo": "18",
+        "equipo_nombre": "Athletic Bilbao",
+        "elo_anterior": 1241,
+        "elo_nuevo": 1227,
+        "delta": -14,
+        "posicion_esperada": 1.55,
+        "posicion_real": 2,
+        "score_esperado": 0.4455,
+        "score_real": 0
+      }
+    ],
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
+  },
+  "meta": null
+}

@@ -1,9 +1,9 @@
 
 ========================================
-2026-05-04T12:22:15.110Z
+2026-05-25T13:55:12.639Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/15
+ENDPOINT: partidos/1
 
 REQUEST PAYLOAD:
 {
@@ -14,10 +14,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "15",
+    "id_partido": "1",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-04-20T12:21:14.055Z",
+    "fecha_hora": "2026-05-11T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -25,10 +25,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.159Z
+2026-05-25T13:55:12.783Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/15/puntuaciones
+ENDPOINT: partidos/1/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -57,7 +57,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 15,
+    "id_partido": 1,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -129,16 +129,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.172Z
+2026-05-25T13:55:12.809Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/16
+ENDPOINT: partidos/2
 
 REQUEST PAYLOAD:
 {
@@ -149,10 +151,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "16",
+    "id_partido": "2",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-04-20T12:21:14.055Z",
+    "fecha_hora": "2026-05-11T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -160,10 +162,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.209Z
+2026-05-25T13:55:12.871Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/16/puntuaciones
+ENDPOINT: partidos/2/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -192,7 +194,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 16,
+    "id_partido": 2,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -264,16 +266,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.220Z
+2026-05-25T13:55:12.889Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/17
+ENDPOINT: partidos/3
 
 REQUEST PAYLOAD:
 {
@@ -284,10 +288,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "17",
+    "id_partido": "3",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-04-20T12:21:14.055Z",
+    "fecha_hora": "2026-05-11T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -295,10 +299,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.251Z
+2026-05-25T13:55:12.954Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/17/puntuaciones
+ENDPOINT: partidos/3/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -327,7 +331,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 17,
+    "id_partido": 3,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -399,16 +403,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.264Z
+2026-05-25T13:55:12.972Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/18
+ENDPOINT: partidos/4
 
 REQUEST PAYLOAD:
 {
@@ -419,10 +425,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "18",
+    "id_partido": "4",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-04-28T12:21:14.055Z",
+    "fecha_hora": "2026-05-19T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -430,10 +436,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.301Z
+2026-05-25T13:55:13.030Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/18/puntuaciones
+ENDPOINT: partidos/4/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -462,7 +468,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 18,
+    "id_partido": 4,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -534,16 +540,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.312Z
+2026-05-25T13:55:13.047Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/19
+ENDPOINT: partidos/5
 
 REQUEST PAYLOAD:
 {
@@ -554,10 +562,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "19",
+    "id_partido": "5",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-04-28T12:21:14.055Z",
+    "fecha_hora": "2026-05-19T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -565,10 +573,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.352Z
+2026-05-25T13:55:13.090Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/19/puntuaciones
+ENDPOINT: partidos/5/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -597,7 +605,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 19,
+    "id_partido": 5,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -669,16 +677,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.364Z
+2026-05-25T13:55:13.107Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/20
+ENDPOINT: partidos/6
 
 REQUEST PAYLOAD:
 {
@@ -689,10 +699,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "20",
+    "id_partido": "6",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-04-28T12:21:14.055Z",
+    "fecha_hora": "2026-05-19T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -700,10 +710,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.401Z
+2026-05-25T13:55:13.142Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/20/puntuaciones
+ENDPOINT: partidos/6/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -732,7 +742,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 20,
+    "id_partido": 6,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -804,16 +814,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.412Z
+2026-05-25T13:55:13.156Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/21
+ENDPOINT: partidos/7
 
 REQUEST PAYLOAD:
 {
@@ -824,10 +836,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "21",
+    "id_partido": "7",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-06T12:21:14.055Z",
+    "fecha_hora": "2026-05-27T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -835,10 +847,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.447Z
+2026-05-25T13:55:13.194Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/21/puntuaciones
+ENDPOINT: partidos/7/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -867,7 +879,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 21,
+    "id_partido": 7,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -939,16 +951,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.459Z
+2026-05-25T13:55:13.207Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/22
+ENDPOINT: partidos/8
 
 REQUEST PAYLOAD:
 {
@@ -959,10 +973,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "22",
+    "id_partido": "8",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-06T12:21:14.055Z",
+    "fecha_hora": "2026-05-27T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -970,10 +984,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.489Z
+2026-05-25T13:55:13.249Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/22/puntuaciones
+ENDPOINT: partidos/8/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1002,7 +1016,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 22,
+    "id_partido": 8,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -1074,16 +1088,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.500Z
+2026-05-25T13:55:13.263Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/23
+ENDPOINT: partidos/9
 
 REQUEST PAYLOAD:
 {
@@ -1094,10 +1110,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "23",
+    "id_partido": "9",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-06T12:21:14.055Z",
+    "fecha_hora": "2026-05-27T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1105,10 +1121,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.538Z
+2026-05-25T13:55:13.306Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/23/puntuaciones
+ENDPOINT: partidos/9/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1137,7 +1153,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 23,
+    "id_partido": 9,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -1209,16 +1225,18 @@ RESPONSE:
         "score_real": 0.6667
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.550Z
+2026-05-25T13:55:13.320Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/24
+ENDPOINT: partidos/10
 
 REQUEST PAYLOAD:
 {
@@ -1229,10 +1247,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "24",
+    "id_partido": "10",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-14T12:21:14.055Z",
+    "fecha_hora": "2026-06-04T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1240,10 +1258,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.583Z
+2026-05-25T13:55:13.359Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/24/puntuaciones
+ENDPOINT: partidos/10/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1272,7 +1290,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 24,
+    "id_partido": 10,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -1299,6 +1317,17 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
+      {
+        "id_equipo": "1",
+        "equipo_nombre": "Equipo Parchís A",
+        "elo_anterior": 1247,
+        "elo_nuevo": 1262,
+        "delta": 15,
+        "posicion_esperada": 2.37,
+        "posicion_real": 1,
+        "score_esperado": 0.5449,
+        "score_real": 1
+      },
       {
         "id_equipo": "3",
         "equipo_nombre": "Equipo Parchís C",
@@ -1331,29 +1360,20 @@ RESPONSE:
         "posicion_real": 3,
         "score_esperado": 0.5048,
         "score_real": 0.3333
-      },
-      {
-        "id_equipo": "1",
-        "equipo_nombre": "Equipo Parchís A",
-        "elo_anterior": 1247,
-        "elo_nuevo": 1262,
-        "delta": 15,
-        "posicion_esperada": 2.37,
-        "posicion_real": 1,
-        "score_esperado": 0.5449,
-        "score_real": 1
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.595Z
+2026-05-25T13:55:13.372Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/25
+ENDPOINT: partidos/11
 
 REQUEST PAYLOAD:
 {
@@ -1364,10 +1384,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "25",
+    "id_partido": "11",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-14T12:21:14.055Z",
+    "fecha_hora": "2026-06-04T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1375,10 +1395,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.630Z
+2026-05-25T13:55:13.409Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/25/puntuaciones
+ENDPOINT: partidos/11/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1407,7 +1427,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 25,
+    "id_partido": 11,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -1434,6 +1454,17 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
+      {
+        "id_equipo": "2",
+        "equipo_nombre": "Equipo Parchís B",
+        "elo_anterior": 1216,
+        "elo_nuevo": 1231,
+        "delta": 15,
+        "posicion_esperada": 2.38,
+        "posicion_real": 1,
+        "score_esperado": 0.5392,
+        "score_real": 1
+      },
       {
         "id_equipo": "4",
         "equipo_nombre": "Equipo Parchís D",
@@ -1466,29 +1497,20 @@ RESPONSE:
         "posicion_real": 3,
         "score_esperado": 0.501,
         "score_real": 0.3333
-      },
-      {
-        "id_equipo": "2",
-        "equipo_nombre": "Equipo Parchís B",
-        "elo_anterior": 1216,
-        "elo_nuevo": 1231,
-        "delta": 15,
-        "posicion_esperada": 2.38,
-        "posicion_real": 1,
-        "score_esperado": 0.5392,
-        "score_real": 1
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.641Z
+2026-05-25T13:55:13.422Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/26
+ENDPOINT: partidos/12
 
 REQUEST PAYLOAD:
 {
@@ -1499,10 +1521,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "26",
+    "id_partido": "12",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-14T12:21:14.055Z",
+    "fecha_hora": "2026-06-04T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1510,10 +1532,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.674Z
+2026-05-25T13:55:13.464Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/26/puntuaciones
+ENDPOINT: partidos/12/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1542,7 +1564,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 26,
+    "id_partido": 12,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -1569,17 +1591,6 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
-      {
-        "id_equipo": "12",
-        "equipo_nombre": "Equipo Parchís L",
-        "elo_anterior": 1154,
-        "elo_nuevo": 1140,
-        "delta": -14,
-        "posicion_esperada": 2.66,
-        "posicion_real": 4,
-        "score_esperado": 0.4475,
-        "score_real": 0
-      },
       {
         "id_equipo": "6",
         "equipo_nombre": "Equipo Parchís F",
@@ -1612,18 +1623,31 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.543,
         "score_real": 1
+      },
+      {
+        "id_equipo": "12",
+        "equipo_nombre": "Equipo Parchís L",
+        "elo_anterior": 1154,
+        "elo_nuevo": 1140,
+        "delta": -14,
+        "posicion_esperada": 2.66,
+        "posicion_real": 4,
+        "score_esperado": 0.4475,
+        "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.691Z
+2026-05-25T13:55:13.485Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/27
+ENDPOINT: partidos/13
 
 REQUEST PAYLOAD:
 {
@@ -1634,10 +1658,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "27",
+    "id_partido": "13",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-22T12:21:14.055Z",
+    "fecha_hora": "2026-06-12T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1645,10 +1669,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.722Z
+2026-05-25T13:55:13.522Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/27/puntuaciones
+ENDPOINT: partidos/13/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1677,7 +1701,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 27,
+    "id_partido": 13,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -1705,17 +1729,6 @@ RESPONSE:
     "elo_aplicado": true,
     "elo_actualizado": [
       {
-        "id_equipo": "3",
-        "equipo_nombre": "Equipo Parchís C",
-        "elo_anterior": 1231,
-        "elo_nuevo": 1235,
-        "delta": 4,
-        "posicion_esperada": 2.36,
-        "posicion_real": 2,
-        "score_esperado": 0.547,
-        "score_real": 0.6667
-      },
-      {
         "id_equipo": "1",
         "equipo_nombre": "Equipo Parchís A",
         "elo_anterior": 1262,
@@ -1725,6 +1738,17 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.6047,
         "score_real": 1
+      },
+      {
+        "id_equipo": "3",
+        "equipo_nombre": "Equipo Parchís C",
+        "elo_anterior": 1231,
+        "elo_nuevo": 1235,
+        "delta": 4,
+        "posicion_esperada": 2.36,
+        "posicion_real": 2,
+        "score_esperado": 0.547,
+        "score_real": 0.6667
       },
       {
         "id_equipo": "8",
@@ -1749,16 +1773,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.733Z
+2026-05-25T13:55:13.536Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/28
+ENDPOINT: partidos/14
 
 REQUEST PAYLOAD:
 {
@@ -1769,10 +1795,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "28",
+    "id_partido": "14",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-22T12:21:14.055Z",
+    "fecha_hora": "2026-06-12T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1780,10 +1806,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.764Z
+2026-05-25T13:55:13.587Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/28/puntuaciones
+ENDPOINT: partidos/14/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1812,7 +1838,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 28,
+    "id_partido": 14,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -1851,17 +1877,6 @@ RESPONSE:
         "score_real": 0.3333
       },
       {
-        "id_equipo": "4",
-        "equipo_nombre": "Equipo Parchís D",
-        "elo_anterior": 1201,
-        "elo_nuevo": 1207,
-        "delta": 6,
-        "posicion_esperada": 2.53,
-        "posicion_real": 2,
-        "score_esperado": 0.4914,
-        "score_real": 0.6667
-      },
-      {
         "id_equipo": "2",
         "equipo_nombre": "Equipo Parchís B",
         "elo_anterior": 1231,
@@ -1871,6 +1886,17 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.5486,
         "score_real": 1
+      },
+      {
+        "id_equipo": "4",
+        "equipo_nombre": "Equipo Parchís D",
+        "elo_anterior": 1201,
+        "elo_nuevo": 1207,
+        "delta": 6,
+        "posicion_esperada": 2.53,
+        "posicion_real": 2,
+        "score_esperado": 0.4914,
+        "score_real": 0.6667
       },
       {
         "id_equipo": "11",
@@ -1884,16 +1910,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.776Z
+2026-05-25T13:55:13.603Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/29
+ENDPOINT: partidos/15
 
 REQUEST PAYLOAD:
 {
@@ -1904,10 +1932,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "29",
+    "id_partido": "15",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-22T12:21:14.055Z",
+    "fecha_hora": "2026-06-12T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1915,10 +1943,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.808Z
+2026-05-25T13:55:13.653Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/29/puntuaciones
+ENDPOINT: partidos/15/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -1947,7 +1975,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 29,
+    "id_partido": 15,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2019,16 +2047,18 @@ RESPONSE:
         "score_real": 1
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.820Z
+2026-05-25T13:55:13.667Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/30
+ENDPOINT: partidos/16
 
 REQUEST PAYLOAD:
 {
@@ -2039,10 +2069,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "30",
+    "id_partido": "16",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-30T12:21:14.055Z",
+    "fecha_hora": "2026-06-20T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2050,10 +2080,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.853Z
+2026-05-25T13:55:13.708Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/30/puntuaciones
+ENDPOINT: partidos/16/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -2082,7 +2112,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 30,
+    "id_partido": 16,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2154,16 +2184,18 @@ RESPONSE:
         "score_real": 0.6667
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.865Z
+2026-05-25T13:55:13.723Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/31
+ENDPOINT: partidos/17
 
 REQUEST PAYLOAD:
 {
@@ -2174,10 +2206,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "31",
+    "id_partido": "17",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-30T12:21:14.055Z",
+    "fecha_hora": "2026-06-20T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2185,10 +2217,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.899Z
+2026-05-25T13:55:13.766Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/31/puntuaciones
+ENDPOINT: partidos/17/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -2217,7 +2249,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 31,
+    "id_partido": 17,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2289,16 +2321,18 @@ RESPONSE:
         "score_real": 0.6667
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.910Z
+2026-05-25T13:55:13.784Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/32
+ENDPOINT: partidos/18
 
 REQUEST PAYLOAD:
 {
@@ -2309,10 +2343,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "32",
+    "id_partido": "18",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-05-30T12:21:14.055Z",
+    "fecha_hora": "2026-06-20T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2320,10 +2354,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.944Z
+2026-05-25T13:55:13.826Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/32/puntuaciones
+ENDPOINT: partidos/18/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -2352,7 +2386,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 32,
+    "id_partido": 18,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2424,16 +2458,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:15.956Z
+2026-05-25T13:55:13.841Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/33
+ENDPOINT: partidos/19
 
 REQUEST PAYLOAD:
 {
@@ -2444,10 +2480,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "33",
+    "id_partido": "19",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-07T12:21:14.055Z",
+    "fecha_hora": "2026-06-28T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2455,10 +2491,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:15.990Z
+2026-05-25T13:55:13.880Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/33/puntuaciones
+ENDPOINT: partidos/19/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -2487,7 +2523,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 33,
+    "id_partido": 19,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2514,17 +2550,6 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
-      {
-        "id_equipo": "6",
-        "equipo_nombre": "Equipo Parchís F",
-        "elo_anterior": 1208,
-        "elo_nuevo": 1204,
-        "delta": -4,
-        "posicion_esperada": 2.62,
-        "posicion_real": 3,
-        "score_esperado": 0.4594,
-        "score_real": 0.3333
-      },
       {
         "id_equipo": "4",
         "equipo_nombre": "Equipo Parchís D",
@@ -2557,18 +2582,31 @@ RESPONSE:
         "posicion_real": 4,
         "score_esperado": 0.4632,
         "score_real": 0
+      },
+      {
+        "id_equipo": "6",
+        "equipo_nombre": "Equipo Parchís F",
+        "elo_anterior": 1208,
+        "elo_nuevo": 1204,
+        "delta": -4,
+        "posicion_esperada": 2.62,
+        "posicion_real": 3,
+        "score_esperado": 0.4594,
+        "score_real": 0.3333
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.001Z
+2026-05-25T13:55:13.893Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/34
+ENDPOINT: partidos/20
 
 REQUEST PAYLOAD:
 {
@@ -2579,10 +2617,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "34",
+    "id_partido": "20",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-07T12:21:14.055Z",
+    "fecha_hora": "2026-06-28T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2590,10 +2628,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.036Z
+2026-05-25T13:55:13.932Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/34/puntuaciones
+ENDPOINT: partidos/20/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -2622,7 +2660,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 34,
+    "id_partido": 20,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2650,28 +2688,6 @@ RESPONSE:
     "elo_aplicado": true,
     "elo_actualizado": [
       {
-        "id_equipo": "5",
-        "equipo_nombre": "Equipo Parchís E",
-        "elo_anterior": 1237,
-        "elo_nuevo": 1231,
-        "delta": -6,
-        "posicion_esperada": 2.47,
-        "posicion_real": 3,
-        "score_esperado": 0.5103,
-        "score_real": 0.3333
-      },
-      {
-        "id_equipo": "2",
-        "equipo_nombre": "Equipo Parchís B",
-        "elo_anterior": 1258,
-        "elo_nuevo": 1272,
-        "delta": 14,
-        "posicion_esperada": 2.35,
-        "posicion_real": 1,
-        "score_esperado": 0.5503,
-        "score_real": 1
-      },
-      {
         "id_equipo": "3",
         "equipo_nombre": "Equipo Parchís C",
         "elo_anterior": 1249,
@@ -2692,18 +2708,42 @@ RESPONSE:
         "posicion_real": 4,
         "score_esperado": 0.4062,
         "score_real": 0
+      },
+      {
+        "id_equipo": "5",
+        "equipo_nombre": "Equipo Parchís E",
+        "elo_anterior": 1237,
+        "elo_nuevo": 1231,
+        "delta": -6,
+        "posicion_esperada": 2.47,
+        "posicion_real": 3,
+        "score_esperado": 0.5103,
+        "score_real": 0.3333
+      },
+      {
+        "id_equipo": "2",
+        "equipo_nombre": "Equipo Parchís B",
+        "elo_anterior": 1258,
+        "elo_nuevo": 1272,
+        "delta": 14,
+        "posicion_esperada": 2.35,
+        "posicion_real": 1,
+        "score_esperado": 0.5503,
+        "score_real": 1
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.048Z
+2026-05-25T13:55:13.945Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/35
+ENDPOINT: partidos/21
 
 REQUEST PAYLOAD:
 {
@@ -2714,10 +2754,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "35",
+    "id_partido": "21",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-07T12:21:14.055Z",
+    "fecha_hora": "2026-06-28T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2725,10 +2765,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.082Z
+2026-05-25T13:55:13.983Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/35/puntuaciones
+ENDPOINT: partidos/21/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -2757,7 +2797,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 35,
+    "id_partido": 21,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2784,6 +2824,17 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
+      {
+        "id_equipo": "11",
+        "equipo_nombre": "Equipo Parchís K",
+        "elo_anterior": 1141,
+        "elo_nuevo": 1136,
+        "delta": -5,
+        "posicion_esperada": 2.5,
+        "posicion_real": 3,
+        "score_esperado": 0.5015,
+        "score_real": 0.3333
+      },
       {
         "id_equipo": "10",
         "equipo_nombre": "Equipo Parchís J",
@@ -2816,29 +2867,20 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.5587,
         "score_real": 1
-      },
-      {
-        "id_equipo": "11",
-        "equipo_nombre": "Equipo Parchís K",
-        "elo_anterior": 1141,
-        "elo_nuevo": 1136,
-        "delta": -5,
-        "posicion_esperada": 2.5,
-        "posicion_real": 3,
-        "score_esperado": 0.5015,
-        "score_real": 0.3333
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.094Z
+2026-05-25T13:55:13.998Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/36
+ENDPOINT: partidos/22
 
 REQUEST PAYLOAD:
 {
@@ -2849,10 +2891,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "36",
+    "id_partido": "22",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-15T12:21:14.055Z",
+    "fecha_hora": "2026-07-06T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2860,10 +2902,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.126Z
+2026-05-25T13:55:14.047Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/36/puntuaciones
+ENDPOINT: partidos/22/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -2892,7 +2934,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 36,
+    "id_partido": 22,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -2920,17 +2962,6 @@ RESPONSE:
     "elo_aplicado": true,
     "elo_actualizado": [
       {
-        "id_equipo": "6",
-        "equipo_nombre": "Equipo Parchís F",
-        "elo_anterior": 1204,
-        "elo_nuevo": 1210,
-        "delta": 6,
-        "posicion_esperada": 2.56,
-        "posicion_real": 2,
-        "score_esperado": 0.4809,
-        "score_real": 0.6667
-      },
-      {
         "id_equipo": "1",
         "equipo_nombre": "Equipo Parchís A",
         "elo_anterior": 1300,
@@ -2940,6 +2971,17 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.6582,
         "score_real": 1
+      },
+      {
+        "id_equipo": "6",
+        "equipo_nombre": "Equipo Parchís F",
+        "elo_anterior": 1204,
+        "elo_nuevo": 1210,
+        "delta": 6,
+        "posicion_esperada": 2.56,
+        "posicion_real": 2,
+        "score_esperado": 0.4809,
+        "score_real": 0.6667
       },
       {
         "id_equipo": "8",
@@ -2964,16 +3006,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.137Z
+2026-05-25T13:55:14.068Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/37
+ENDPOINT: partidos/23
 
 REQUEST PAYLOAD:
 {
@@ -2984,10 +3028,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "37",
+    "id_partido": "23",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-15T12:21:14.055Z",
+    "fecha_hora": "2026-07-06T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2995,10 +3039,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.177Z
+2026-05-25T13:55:14.110Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/37/puntuaciones
+ENDPOINT: partidos/23/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3027,7 +3071,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 37,
+    "id_partido": 23,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -3066,17 +3110,6 @@ RESPONSE:
         "score_real": 0.3333
       },
       {
-        "id_equipo": "2",
-        "equipo_nombre": "Equipo Parchís B",
-        "elo_anterior": 1272,
-        "elo_nuevo": 1284,
-        "delta": 12,
-        "posicion_esperada": 2.14,
-        "posicion_real": 1,
-        "score_esperado": 0.6214,
-        "score_real": 1
-      },
-      {
         "id_equipo": "3",
         "equipo_nombre": "Equipo Parchís C",
         "elo_anterior": 1253,
@@ -3086,6 +3119,17 @@ RESPONSE:
         "posicion_real": 2,
         "score_esperado": 0.5871,
         "score_real": 0.6667
+      },
+      {
+        "id_equipo": "2",
+        "equipo_nombre": "Equipo Parchís B",
+        "elo_anterior": 1272,
+        "elo_nuevo": 1284,
+        "delta": 12,
+        "posicion_esperada": 2.14,
+        "posicion_real": 1,
+        "score_esperado": 0.6214,
+        "score_real": 1
       },
       {
         "id_equipo": "12",
@@ -3099,16 +3143,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.188Z
+2026-05-25T13:55:14.126Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/38
+ENDPOINT: partidos/24
 
 REQUEST PAYLOAD:
 {
@@ -3119,10 +3165,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "38",
+    "id_partido": "24",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-15T12:21:14.055Z",
+    "fecha_hora": "2026-07-06T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -3130,10 +3176,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.231Z
+2026-05-25T13:55:14.167Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/38/puntuaciones
+ENDPOINT: partidos/24/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3162,7 +3208,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 38,
+    "id_partido": 24,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -3212,17 +3258,6 @@ RESPONSE:
         "score_real": 0.6667
       },
       {
-        "id_equipo": "10",
-        "equipo_nombre": "Equipo Parchís J",
-        "elo_anterior": 1139,
-        "elo_nuevo": 1136,
-        "delta": -3,
-        "posicion_esperada": 2.74,
-        "posicion_real": 3,
-        "score_esperado": 0.4211,
-        "score_real": 0.3333
-      },
-      {
         "id_equipo": "11",
         "equipo_nombre": "Equipo Parchís K",
         "elo_anterior": 1136,
@@ -3232,18 +3267,31 @@ RESPONSE:
         "posicion_real": 4,
         "score_esperado": 0.4155,
         "score_real": 0
+      },
+      {
+        "id_equipo": "10",
+        "equipo_nombre": "Equipo Parchís J",
+        "elo_anterior": 1139,
+        "elo_nuevo": 1136,
+        "delta": -3,
+        "posicion_esperada": 2.74,
+        "posicion_real": 3,
+        "score_esperado": 0.4211,
+        "score_real": 0.3333
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.244Z
+2026-05-25T13:55:14.186Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/39
+ENDPOINT: partidos/25
 
 REQUEST PAYLOAD:
 {
@@ -3254,10 +3302,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "39",
+    "id_partido": "25",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-23T12:21:14.055Z",
+    "fecha_hora": "2026-07-14T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -3265,10 +3313,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.365Z
+2026-05-25T13:55:14.223Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/39/puntuaciones
+ENDPOINT: partidos/25/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3297,7 +3345,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 39,
+    "id_partido": 25,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -3324,17 +3372,6 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
-      {
-        "id_equipo": "10",
-        "equipo_nombre": "Equipo Parchís J",
-        "elo_anterior": 1136,
-        "elo_nuevo": 1135,
-        "delta": -1,
-        "posicion_esperada": 2.87,
-        "posicion_real": 3,
-        "score_esperado": 0.377,
-        "score_real": 0.3333
-      },
       {
         "id_equipo": "1",
         "equipo_nombre": "Equipo Parchís A",
@@ -3367,18 +3404,31 @@ RESPONSE:
         "posicion_real": 4,
         "score_esperado": 0.3011,
         "score_real": 0
+      },
+      {
+        "id_equipo": "10",
+        "equipo_nombre": "Equipo Parchís J",
+        "elo_anterior": 1136,
+        "elo_nuevo": 1135,
+        "delta": -1,
+        "posicion_esperada": 2.87,
+        "posicion_real": 3,
+        "score_esperado": 0.377,
+        "score_real": 0.3333
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.380Z
+2026-05-25T13:55:14.238Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/40
+ENDPOINT: partidos/26
 
 REQUEST PAYLOAD:
 {
@@ -3389,10 +3439,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "40",
+    "id_partido": "26",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-23T12:21:14.055Z",
+    "fecha_hora": "2026-07-14T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -3400,10 +3450,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.419Z
+2026-05-25T13:55:14.277Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/40/puntuaciones
+ENDPOINT: partidos/26/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3432,7 +3482,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 40,
+    "id_partido": 26,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -3459,17 +3509,6 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
-      {
-        "id_equipo": "11",
-        "equipo_nombre": "Equipo Parchís K",
-        "elo_anterior": 1123,
-        "elo_nuevo": 1111,
-        "delta": -12,
-        "posicion_esperada": 2.9,
-        "posicion_real": 4,
-        "score_esperado": 0.3665,
-        "score_real": 0
-      },
       {
         "id_equipo": "6",
         "equipo_nombre": "Equipo Parchís F",
@@ -3502,18 +3541,31 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.6141,
         "score_real": 1
+      },
+      {
+        "id_equipo": "11",
+        "equipo_nombre": "Equipo Parchís K",
+        "elo_anterior": 1123,
+        "elo_nuevo": 1111,
+        "delta": -12,
+        "posicion_esperada": 2.9,
+        "posicion_real": 4,
+        "score_esperado": 0.3665,
+        "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.431Z
+2026-05-25T13:55:14.292Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/41
+ENDPOINT: partidos/27
 
 REQUEST PAYLOAD:
 {
@@ -3524,10 +3576,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "41",
+    "id_partido": "27",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-06-23T12:21:14.055Z",
+    "fecha_hora": "2026-07-14T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -3535,10 +3587,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.470Z
+2026-05-25T13:55:14.339Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/41/puntuaciones
+ENDPOINT: partidos/27/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3567,7 +3619,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 41,
+    "id_partido": 27,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -3639,16 +3691,18 @@ RESPONSE:
         "score_real": 0.6667
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.483Z
+2026-05-25T13:55:14.356Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/42
+ENDPOINT: partidos/28
 
 REQUEST PAYLOAD:
 {
@@ -3659,10 +3713,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "42",
+    "id_partido": "28",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-01T12:21:14.055Z",
+    "fecha_hora": "2026-07-22T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -3670,10 +3724,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.520Z
+2026-05-25T13:55:14.393Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/42/puntuaciones
+ENDPOINT: partidos/28/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3702,7 +3756,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 42,
+    "id_partido": 28,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -3741,17 +3795,6 @@ RESPONSE:
         "score_real": 1
       },
       {
-        "id_equipo": "11",
-        "equipo_nombre": "Equipo Parchís K",
-        "elo_anterior": 1111,
-        "elo_nuevo": 1102,
-        "delta": -9,
-        "posicion_esperada": 3.15,
-        "posicion_real": 4,
-        "score_esperado": 0.2819,
-        "score_real": 0
-      },
-      {
         "id_equipo": "3",
         "equipo_nombre": "Equipo Parchís C",
         "elo_anterior": 1268,
@@ -3761,6 +3804,17 @@ RESPONSE:
         "posicion_real": 2,
         "score_esperado": 0.5607,
         "score_real": 0.6667
+      },
+      {
+        "id_equipo": "11",
+        "equipo_nombre": "Equipo Parchís K",
+        "elo_anterior": 1111,
+        "elo_nuevo": 1102,
+        "delta": -9,
+        "posicion_esperada": 3.15,
+        "posicion_real": 4,
+        "score_esperado": 0.2819,
+        "score_real": 0
       },
       {
         "id_equipo": "5",
@@ -3774,16 +3828,18 @@ RESPONSE:
         "score_real": 0.3333
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.530Z
+2026-05-25T13:55:14.407Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/43
+ENDPOINT: partidos/29
 
 REQUEST PAYLOAD:
 {
@@ -3794,10 +3850,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "43",
+    "id_partido": "29",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-01T12:21:14.055Z",
+    "fecha_hora": "2026-07-22T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -3805,10 +3861,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.561Z
+2026-05-25T13:55:14.448Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/43/puntuaciones
+ENDPOINT: partidos/29/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3837,7 +3893,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 43,
+    "id_partido": 29,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -3865,17 +3921,6 @@ RESPONSE:
     "elo_aplicado": true,
     "elo_actualizado": [
       {
-        "id_equipo": "10",
-        "equipo_nombre": "Equipo Parchís J",
-        "elo_anterior": 1135,
-        "elo_nuevo": 1123,
-        "delta": -12,
-        "posicion_esperada": 2.86,
-        "posicion_real": 4,
-        "score_esperado": 0.3815,
-        "score_real": 0
-      },
-      {
         "id_equipo": "2",
         "equipo_nombre": "Equipo Parchís B",
         "elo_anterior": 1285,
@@ -3885,6 +3930,17 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.6576,
         "score_real": 1
+      },
+      {
+        "id_equipo": "10",
+        "equipo_nombre": "Equipo Parchís J",
+        "elo_anterior": 1135,
+        "elo_nuevo": 1123,
+        "delta": -12,
+        "posicion_esperada": 2.86,
+        "posicion_real": 4,
+        "score_esperado": 0.3815,
+        "score_real": 0
       },
       {
         "id_equipo": "6",
@@ -3909,16 +3965,18 @@ RESPONSE:
         "score_real": 0.3333
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.572Z
+2026-05-25T13:55:14.460Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/44
+ENDPOINT: partidos/30
 
 REQUEST PAYLOAD:
 {
@@ -3929,10 +3987,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "44",
+    "id_partido": "30",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-01T12:21:14.055Z",
+    "fecha_hora": "2026-07-22T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -3940,10 +3998,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.603Z
+2026-05-25T13:55:14.499Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/44/puntuaciones
+ENDPOINT: partidos/30/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -3972,7 +4030,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 44,
+    "id_partido": 30,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -4044,16 +4102,18 @@ RESPONSE:
         "score_real": 1
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.615Z
+2026-05-25T13:55:14.511Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/45
+ENDPOINT: partidos/31
 
 REQUEST PAYLOAD:
 {
@@ -4064,10 +4124,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "45",
+    "id_partido": "31",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-09T12:21:14.055Z",
+    "fecha_hora": "2026-07-30T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -4075,10 +4135,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.649Z
+2026-05-25T13:55:14.548Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/45/puntuaciones
+ENDPOINT: partidos/31/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -4107,7 +4167,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 45,
+    "id_partido": 31,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -4179,16 +4239,18 @@ RESPONSE:
         "score_real": 0.6667
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.659Z
+2026-05-25T13:55:14.561Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/46
+ENDPOINT: partidos/32
 
 REQUEST PAYLOAD:
 {
@@ -4199,10 +4261,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "46",
+    "id_partido": "32",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-09T12:21:14.055Z",
+    "fecha_hora": "2026-07-30T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -4210,10 +4272,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.691Z
+2026-05-25T13:55:14.597Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/46/puntuaciones
+ENDPOINT: partidos/32/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -4242,7 +4304,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 46,
+    "id_partido": 32,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -4314,16 +4376,18 @@ RESPONSE:
         "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.702Z
+2026-05-25T13:55:14.609Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/47
+ENDPOINT: partidos/33
 
 REQUEST PAYLOAD:
 {
@@ -4334,10 +4398,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "47",
+    "id_partido": "33",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-09T12:21:14.055Z",
+    "fecha_hora": "2026-07-30T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -4345,10 +4409,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.734Z
+2026-05-25T13:55:14.645Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/47/puntuaciones
+ENDPOINT: partidos/33/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -4377,7 +4441,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 47,
+    "id_partido": 33,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -4405,17 +4469,6 @@ RESPONSE:
     "elo_aplicado": true,
     "elo_actualizado": [
       {
-        "id_equipo": "11",
-        "equipo_nombre": "Equipo Parchís K",
-        "elo_anterior": 1102,
-        "elo_nuevo": 1090,
-        "delta": -12,
-        "posicion_esperada": 2.84,
-        "posicion_real": 4,
-        "score_esperado": 0.3871,
-        "score_real": 0
-      },
-      {
         "id_equipo": "3",
         "equipo_nombre": "Equipo Parchís C",
         "elo_anterior": 1271,
@@ -4425,6 +4478,17 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.6937,
         "score_real": 1
+      },
+      {
+        "id_equipo": "11",
+        "equipo_nombre": "Equipo Parchís K",
+        "elo_anterior": 1102,
+        "elo_nuevo": 1090,
+        "delta": -12,
+        "posicion_esperada": 2.84,
+        "posicion_real": 4,
+        "score_esperado": 0.3871,
+        "score_real": 0
       },
       {
         "id_equipo": "10",
@@ -4449,16 +4513,18 @@ RESPONSE:
         "score_real": 0.6667
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.747Z
+2026-05-25T13:55:14.662Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/48
+ENDPOINT: partidos/34
 
 REQUEST PAYLOAD:
 {
@@ -4469,10 +4535,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "48",
+    "id_partido": "34",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-17T12:21:14.055Z",
+    "fecha_hora": "2026-08-07T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -4480,10 +4546,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.778Z
+2026-05-25T13:55:14.697Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/48/puntuaciones
+ENDPOINT: partidos/34/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -4512,7 +4578,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 48,
+    "id_partido": 34,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -4539,6 +4605,17 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
+      {
+        "id_equipo": "1",
+        "equipo_nombre": "Equipo Parchís A",
+        "elo_anterior": 1342,
+        "elo_nuevo": 1349,
+        "delta": 7,
+        "posicion_esperada": 1.69,
+        "posicion_real": 1,
+        "score_esperado": 0.7685,
+        "score_real": 1
+      },
       {
         "id_equipo": "9",
         "equipo_nombre": "Equipo Parchís I",
@@ -4571,29 +4648,20 @@ RESPONSE:
         "posicion_real": 2,
         "score_esperado": 0.4705,
         "score_real": 0.6667
-      },
-      {
-        "id_equipo": "1",
-        "equipo_nombre": "Equipo Parchís A",
-        "elo_anterior": 1342,
-        "elo_nuevo": 1349,
-        "delta": 7,
-        "posicion_esperada": 1.69,
-        "posicion_real": 1,
-        "score_esperado": 0.7685,
-        "score_real": 1
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.790Z
+2026-05-25T13:55:14.710Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/49
+ENDPOINT: partidos/35
 
 REQUEST PAYLOAD:
 {
@@ -4604,10 +4672,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "49",
+    "id_partido": "35",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-17T12:21:14.055Z",
+    "fecha_hora": "2026-08-07T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -4615,10 +4683,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.822Z
+2026-05-25T13:55:14.748Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/49/puntuaciones
+ENDPOINT: partidos/35/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -4647,7 +4715,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 49,
+    "id_partido": 35,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -4675,28 +4743,6 @@ RESPONSE:
     "elo_aplicado": true,
     "elo_actualizado": [
       {
-        "id_equipo": "3",
-        "equipo_nombre": "Equipo Parchís C",
-        "elo_anterior": 1281,
-        "elo_nuevo": 1283,
-        "delta": 2,
-        "posicion_esperada": 2.22,
-        "posicion_real": 2,
-        "score_esperado": 0.5919,
-        "score_real": 0.6667
-      },
-      {
-        "id_equipo": "10",
-        "equipo_nombre": "Equipo Parchís J",
-        "elo_anterior": 1120,
-        "elo_nuevo": 1110,
-        "delta": -10,
-        "posicion_esperada": 3.09,
-        "posicion_real": 4,
-        "score_esperado": 0.3023,
-        "score_real": 0
-      },
-      {
         "id_equipo": "6",
         "equipo_nombre": "Equipo Parchís F",
         "elo_anterior": 1213,
@@ -4717,18 +4763,42 @@ RESPONSE:
         "posicion_real": 1,
         "score_esperado": 0.6384,
         "score_real": 1
+      },
+      {
+        "id_equipo": "3",
+        "equipo_nombre": "Equipo Parchís C",
+        "elo_anterior": 1281,
+        "elo_nuevo": 1283,
+        "delta": 2,
+        "posicion_esperada": 2.22,
+        "posicion_real": 2,
+        "score_esperado": 0.5919,
+        "score_real": 0.6667
+      },
+      {
+        "id_equipo": "10",
+        "equipo_nombre": "Equipo Parchís J",
+        "elo_anterior": 1120,
+        "elo_nuevo": 1110,
+        "delta": -10,
+        "posicion_esperada": 3.09,
+        "posicion_real": 4,
+        "score_esperado": 0.3023,
+        "score_real": 0
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": false,
+    "campeon_id_participacion": null
   },
   "meta": null
 }
 
 ========================================
-2026-05-04T12:22:16.833Z
+2026-05-25T13:55:14.761Z
 ========================================
 METHOD: PUT
-ENDPOINT: partidos/50
+ENDPOINT: partidos/36
 
 REQUEST PAYLOAD:
 {
@@ -4739,10 +4809,10 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": "50",
+    "id_partido": "36",
     "id_torneo": "1",
     "torneo_nombre": "Liga Parchís",
-    "fecha_hora": "2026-07-17T12:21:14.055Z",
+    "fecha_hora": "2026-08-07T13:54:12.035Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -4750,10 +4820,10 @@ RESPONSE:
 }
 
 ========================================
-2026-05-04T12:22:16.863Z
+2026-05-25T13:55:14.824Z
 ========================================
 METHOD: POST
-ENDPOINT: partidos/50/puntuaciones
+ENDPOINT: partidos/36/puntuaciones
 
 REQUEST PAYLOAD:
 {
@@ -4782,7 +4852,7 @@ RESPONSE:
 {
   "ok": true,
   "data": {
-    "id_partido": 50,
+    "id_partido": 36,
     "id_torneo": "1",
     "puntuaciones_actualizadas": [
       {
@@ -4809,17 +4879,6 @@ RESPONSE:
     "id_arbitro_torneo": 1,
     "elo_aplicado": true,
     "elo_actualizado": [
-      {
-        "id_equipo": "7",
-        "equipo_nombre": "Equipo Parchís G",
-        "elo_anterior": 1185,
-        "elo_nuevo": 1180,
-        "delta": -5,
-        "posicion_esperada": 2.51,
-        "posicion_real": 3,
-        "score_esperado": 0.4974,
-        "score_real": 0.3333
-      },
       {
         "id_equipo": "12",
         "equipo_nombre": "Equipo Parchís L",
@@ -4852,9 +4911,22 @@ RESPONSE:
         "posicion_real": 2,
         "score_esperado": 0.5886,
         "score_real": 0.6667
+      },
+      {
+        "id_equipo": "7",
+        "equipo_nombre": "Equipo Parchís G",
+        "elo_anterior": 1185,
+        "elo_nuevo": 1180,
+        "delta": -5,
+        "posicion_esperada": 2.51,
+        "posicion_real": 3,
+        "score_esperado": 0.4974,
+        "score_real": 0.3333
       }
     ],
-    "avance_ronda": null
+    "avance_ronda": null,
+    "torneo_cerrado": true,
+    "campeon_id_participacion": 1
   },
   "meta": null
 }
