@@ -42,6 +42,18 @@ async function generateMatches(tournamentId, authToken) {
   return response.data.data;
 }
 
+function assertMatchesPlanificados(matches) {
+  const estadosInvalidos = (matches || [])
+    .filter((match) => String(match?.estado || '').toLowerCase() !== 'planificado')
+    .map((match) => ({ id_partido: match.id_partido, estado: match.estado }));
+
+  assert.deepStrictEqual(
+    estadosInvalidos,
+    [],
+    `Generated matches must start as planificado, got: ${JSON.stringify(estadosInvalidos)}`,
+  );
+}
+
 async function getTournamentMatches(tournamentId, authToken) {
   const response = await axios.get(`${BASE_URL}/torneos/${tournamentId}/partidos`, {
     headers: { Authorization: `Bearer ${authToken}` },
@@ -247,6 +259,8 @@ describe('Atletismo Tournament Flow', function () {
       if (existingMatches.length === 0) {
         const matches = await generateMatches(tournamentId, token);
         assert.ok(matches, 'No matches generated');
+        const generatedMatches = await getTournamentMatches(tournamentId, token);
+        assertMatchesPlanificados(generatedMatches);
         console.log(`✓ Matches generated`);
       } else {
         console.log(`✓ Bracket already exists with ${existingMatches.length} partidos`);

@@ -53,6 +53,18 @@ async function generateMatches(tournamentId, authToken) {
   return response.data.data;
 }
 
+function assertMatchesPlanificados(matches) {
+  const estadosInvalidos = (matches || [])
+    .filter((match) => String(match?.estado || '').toLowerCase() !== 'planificado')
+    .map((match) => ({ id_partido: match.id_partido, estado: match.estado }));
+
+  assert.deepStrictEqual(
+    estadosInvalidos,
+    [],
+    `Generated matches must start as planificado, got: ${JSON.stringify(estadosInvalidos)}`,
+  );
+}
+
 async function getTournamentMatches(tournamentId, authToken) {
   const response = await axios.get(`${BASE_URL}/torneos/${Number(tournamentId)}/partidos`, {
     headers: { Authorization: `Bearer ${authToken}` },
@@ -249,6 +261,8 @@ describe('Torneo Liga Parchís', function () {
         console.log('Generating matches...');
         const matches = await generateMatches(tournamentId, organizadorToken);
         assert.ok(matches, 'No matches generated');
+        const generatedMatches = await getTournamentMatches(tournamentId, organizadorToken);
+        assertMatchesPlanificados(generatedMatches);
         console.log(`✓ Matches generated: ${existingMatches.length} total`);
       } else {
         console.log(`✓ Matches already exist with ${existingMatches.length} partidos`);

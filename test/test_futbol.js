@@ -48,6 +48,38 @@ async function generateMatches(idTorneo, authToken) {
   return response.data.data;
 }
 
+function assertMatchesPlanificados(matches) {
+  const estadosInvalidos = (matches || [])
+    .filter((match) => String(match?.estado || '').toLowerCase() !== 'planificado')
+    .map((match) => ({ id_partido: match.id_partido, estado: match.estado }));
+
+  assert.deepStrictEqual(
+    estadosInvalidos,
+    [],
+    `Generated matches must start as planificado, got: ${JSON.stringify(estadosInvalidos)}`,
+  );
+}
+
+function assertMatchesPlanificadosFromJornada(matches, jornadaMinima) {
+  const estadosInvalidos = (matches || [])
+    .filter(
+      (match) =>
+        Number(match?.jornada) >= jornadaMinima &&
+        String(match?.estado || '').toLowerCase() !== 'planificado',
+    )
+    .map((match) => ({
+      id_partido: match.id_partido,
+      jornada: match.jornada,
+      estado: match.estado,
+    }));
+
+  assert.deepStrictEqual(
+    estadosInvalidos,
+    [],
+    `Matches from jornada ${jornadaMinima} onward must stay planificado, got: ${JSON.stringify(estadosInvalidos)}`,
+  );
+}
+
 async function getTournamentMatches(idTorneo, authToken) {
   const response = await axios.get(`${BASE_URL}/torneos/${Number(idTorneo)}/partidos`, {
     headers: { Authorization: `Bearer ${authToken}` },
@@ -157,6 +189,8 @@ describe('Torneo Liga Futbol Test', function () {
     const existingMatches = await getTournamentMatches(tournamentId, organizadorToken);
     if (existingMatches.length === 0) {
       await generateMatches(tournamentId, organizadorToken);
+      const generatedMatches = await getTournamentMatches(tournamentId, organizadorToken);
+      assertMatchesPlanificados(generatedMatches);
     }
     const after = await getTournamentMatches(tournamentId, organizadorToken);
     assert.ok(after.length > 0, 'No matches available after generation');
@@ -170,8 +204,8 @@ describe('Torneo Liga Futbol Test', function () {
       new Set(allMatches.map((match) => Number(match.jornada)).filter((value) => Number.isFinite(value))),
     ).sort((a, b) => a - b);
 
-    const half = Math.ceil(jornadas.length / 2);
-    const jornadasToProcess = jornadas.slice(0, half);
+    const jornadasToProcess = jornadas.filter((jornada) => jornada <= 7);
+    assert.ok(jornadasToProcess.length > 0, 'No jornadas available up to 7');
 
     for (const jornada of jornadasToProcess) {
       const jornadaMatches = allMatches.filter((match) => Number(match.jornada) === jornada);
@@ -186,8 +220,12 @@ describe('Torneo Liga Futbol Test', function () {
       new Set(remainingMatches.map((match) => Number(match.jornada)).filter((value) => Number.isFinite(value))),
     ).sort((a, b) => a - b);
 
-    assert.ok(remainingJornadas.length >= Math.ceil(jornadas.length / 2), 'Unexpected jornadas count');
-    assert.ok(jornadasToProcess.length === half, 'Did not process the expected half of jornadas');
+    assert.ok(
+      remainingJornadas.some((jornada) => jornada > 7),
+      'Expected jornadas after 7 to remain available',
+    );
+    assertMatchesPlanificadosFromJornada(remainingMatches, 8);
+    assert.ok(jornadasToProcess.every((jornada) => jornada <= 7), 'Did not limit processing to jornada 7');
   });
 
   after(function () {
