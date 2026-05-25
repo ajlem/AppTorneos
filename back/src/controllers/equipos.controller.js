@@ -8,6 +8,8 @@
  */
 
 const equiposService = require("../services/equipos.service");
+const usuariosService = require("../services/usuarios.service");
+const notificacionesService = require("../services/notificaciones.service");
 const {
   ok,
   created,
@@ -214,13 +216,45 @@ const createSolicitudIngresoEquipo = asyncHandler(async (req, res) => {
   const idEquipo = parsePositiveInt(req.params.idEquipo, "idEquipo");
   requireFields(req.body, ["descripcion"]);
 
+  const idUsuarioSolicitante = parsePositiveInt(req.user.id_usuario, "id_usuario");
   const data = await equiposService.createSolicitudIngresoEquipo({
     idEquipo,
-    idUsuario: parsePositiveInt(req.user.id_usuario, "id_usuario"),
+    idUsuario: idUsuarioSolicitante,
     respuesta: {
       descripcion: String(req.body.descripcion || "").trim(),
     },
   });
+
+  // Notificar al dueño del equipo (usuario creador del equipo)
+  try {
+    const equipo = await equiposService.getEquipoById(idEquipo);
+    if (equipo && equipo.id_equipo) {
+      // Buscar el usuario creador (primer entrenador activo)
+      const result = await usuariosService.listUsuarios({
+        limit: 1,
+        offset: 0,
+        // No filtro, se busca por pertenencia
+      });
+      // Alternativamente, buscar el entrenador activo
+      const entrenadorRes = await equiposService.isEntrenadorActivo({ idEquipo, idUsuario: equipo.id_usuario });
+      let idUsuarioDueno = equipo.id_usuario;
+      if (!idUsuarioDueno && entrenadorRes) {
+        idUsuarioDueno = entrenadorRes.id_usuario;
+      }
+      if (idUsuarioDueno && idUsuarioDueno !== idUsuarioSolicitante) {
+        await notificacionesService.crearNotificacion({
+          id_usuario_destino: idUsuarioDueno,
+          tipo: "solicitud_equipo",
+          titulo: `Nueva solicitud para unirse a tu equipo ${equipo.nombre}`,
+          mensaje: `El usuario con ID ${idUsuarioSolicitante} ha solicitado unirse a tu equipo ${equipo.nombre}.`,
+          datos: { id_equipo: idEquipo, id_usuario_solicitante: idUsuarioSolicitante, id_solicitud: data.id_solicitud_equipo },
+        });
+      }
+    }
+  } catch (err) {
+    // No romper la funcionalidad principal si falla la notificación
+    console.error("Error enviando notificación de solicitud de equipo:", err);
+  }
 
   created(res, data);
 });
@@ -315,6 +349,24 @@ const decidirSolicitudIngresoEquipo = asyncHandler(async (req, res) => {
     aceptar: req.body.aceptar,
     idEntrenadorDecisor,
   });
+
+  // Notificar al usuario solicitante sobre la decisión
+  try {
+    if (solicitud && solicitud.id_usuario) {
+      await notificacionesService.crearNotificacion({
+        id_usuario_destino: solicitud.id_usuario,
+        tipo: "solicitud_equipo_respuesta",
+        titulo: `Tu solicitud para unirte al equipo ${solicitud.equipo_nombre} ha sido ${req.body.aceptar ? "aceptada" : "rechazada"}`,
+        mensaje: req.body.aceptar
+          ? `¡Felicidades! Has sido aceptado en el equipo ${solicitud.equipo_nombre}.`
+          : `Tu solicitud para unirte al equipo ${solicitud.equipo_nombre} ha sido rechazada.`,
+        datos: { id_equipo: solicitud.id_equipo, id_solicitud: idSolicitudEquipo, aceptada: req.body.aceptar },
+      });
+    }
+  } catch (err) {
+    // No romper la funcionalidad principal si falla la notificación
+    console.error("Error enviando notificación de decisión de solicitud de equipo:", err);
+  }
 
   if (!data) {
     throw new AppError(404, "Solicitud de ingreso no encontrada");

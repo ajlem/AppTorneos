@@ -4,8 +4,6 @@
  * Maneja las peticiones HTTP relacionadas con usuarios: CRUD, calendario,
  * autenticación, gestión de perfil e imágenes.
  *
- * TO-DO / MEJORABLE / REVIEW: Algunas funciones contienen consultas SQL directas a la base de datos,
- * lo cual rompe la separación de responsabilidades (controlador vs servicio).
  */
 
 const usuariosService = require("../services/usuarios.service");
@@ -18,9 +16,6 @@ const {
   asyncHandler,
 } = require("../utils/http");
 const { AppError } = require("../utils/errors");
-const path = require("path");
-const fs = require("fs");
-const { pool } = require("../db/pool");
 
 /**
  * Parsea una fecha en formato YYYY-MM-DD o devuelve null si está vacía.
@@ -229,34 +224,13 @@ const modifyPsswd = asyncHandler(async (req, res) => {
 /**
  * Ruta para obtener la imagen de perfil del usuario (por idUsuario).
  * Si no tiene imagen personalizada o no existe, devuelve default.jpg.
- * ***** ALERTA: contiene consulta SQL directa y lógica de archivos *****
  */
-const PROFILE_PICS_DIR = "/workspace/back/public/profile_pics"; // Ruta hardcodeada
-
 const getUsuarioProfilePic = async (req, res, next) => {
   try {
     const { idUsuario } = req.params;
-    // Consulta directa a la BD (debería estar en el servicio)
-    const result = await pool.query(
-      "SELECT fotoperfil FROM usuario WHERE id_usuario = $1",
-      [idUsuario]
-    );
-    let filename = "default.jpg";
-    if (result.rows.length > 0) {
-      const foto = result.rows[0].fotoperfil;
-      if (foto && foto !== "default.jpg") {
-        filename = foto;
-      }
-    }
-    const imgPath = path.join(PROFILE_PICS_DIR, filename);
-    console.log("Buscando imagen en:", imgPath);
-    if (!fs.existsSync(imgPath)) {
-      const defaultPath = path.join(PROFILE_PICS_DIR, "default.jpg");
-      console.log("Buscando default en:", defaultPath);
-      if (!fs.existsSync(defaultPath)) {
-        return res.status(404).json({ ok: false, error: { message: "Imagen de perfil no encontrada (ni default.jpg)" } });
-      }
-      return res.sendFile(defaultPath);
+    const { imgPath, notFound } = await usuariosService.getUsuarioProfilePicPath(idUsuario);
+    if (notFound) {
+      return res.status(404).json({ ok: false, error: { message: "Imagen de perfil no encontrada (ni default.jpg)" } });
     }
     res.sendFile(imgPath);
   } catch (err) {
@@ -266,57 +240,14 @@ const getUsuarioProfilePic = async (req, res, next) => {
 
 /**
  * Actualiza los datos del usuario autenticado (excepto id_usuario).
- * ***** ALERTA: contiene lógica SQL directa y mezcla de responsabilidades *****
  */
 const updateMe = asyncHandler(async (req, res) => {
   const idUsuario = req.user.id_usuario;
-  // Solo permitir campos válidos
-  const camposPermitidos = [
-    "correo",
-    "nombre_usuario",
-    "password",
-    "nombre",
-    "apellidos",
-    "fechanacimiento",
-    "genero"
-  ];
-  const payload = {};
-  for (const campo of camposPermitidos) {
-    if (req.body[campo] !== undefined) {
-      payload[campo] = req.body[campo];
-    }
-  }
-  // Validar fecha
-  if (payload.fechanacimiento) {
-    payload.fechanacimiento = parseDateYmdOrNull(payload.fechanacimiento, "fechanacimiento");
-  }
-  // Consulta SQL directa con COALESCE para actualizar solo campos enviados
-  const data = await pool.query(
-    `UPDATE usuario SET
-      correo = COALESCE($1, correo),
-      nombre_usuario = COALESCE($2, nombre_usuario),
-      password_hash = COALESCE(CASE WHEN $3 IS NOT NULL THEN crypt($3, gen_salt('bf')) ELSE NULL END, password_hash),
-      nombre = COALESCE($4, nombre),
-      apellidos = COALESCE($5, apellidos),
-      fechanacimiento = COALESCE($6, fechanacimiento),
-      genero = COALESCE($7, genero)
-    WHERE id_usuario = $8
-    RETURNING id_usuario, correo, nombre_usuario, nombre, apellidos, fechanacimiento, genero, fotoperfil`,
-    [
-      payload.correo ?? null,
-      payload.nombre_usuario ?? null,
-      payload.password ?? null,
-      payload.nombre ?? null,
-      payload.apellidos ?? null,
-      payload.fechanacimiento ?? null,
-      payload.genero ?? null,
-      idUsuario
-    ]
-  );
-  if (!data.rows.length) {
+  const data = await usuariosService.updateMe(idUsuario, req.body);
+  if (!data) {
     throw new AppError(404, "Usuario no encontrado");
   }
-  ok(res, data.rows[0]);
+  ok(res, data);
 });
 
 // -------------------------------------------
@@ -325,51 +256,27 @@ const updateMe = asyncHandler(async (req, res) => {
 
 /**
  * Sube una nueva foto de perfil y actualiza el campo fotoperfil en la BD.
- * ***** ALERTA: consulta SQL directa *****
  */
 const uploadProfilePic = asyncHandler(async (req, res) => {
   const idUsuario = req.user.id_usuario;
   if (!req.file) {
     throw new AppError(400, "No se subió ninguna imagen");
   }
-  // Guardar el nombre del archivo en la BD (ej: 123.jpg)
-  const filename = req.file.filename;
-  await pool.query(
-    "UPDATE usuario SET fotoperfil = $1 WHERE id_usuario = $2",
-    [filename, idUsuario]
-  );
-  ok(res, { updated: true, fotoperfil: filename });
+  const result = await usuariosService.uploadProfilePic(idUsuario, req.file.filename);
+  ok(res, result);
 });
 
 /**
  * Elimina la foto de perfil: borra el archivo físico (si no es default.jpg)
  * y pone el campo fotoperfil a NULL.
- * ***** ALERTA: consultas SQL directas y manejo de archivos en controlador *****
  */
 const deleteProfilePic = asyncHandler(async (req, res) => {
   const idUsuario = req.user.id_usuario;
-  // Obtener nombre de archivo actual
-  const result = await pool.query(
-    "SELECT fotoperfil FROM usuario WHERE id_usuario = $1",
-    [idUsuario]
-  );
-  if (!result.rows.length) {
+  const result = await usuariosService.deleteProfilePic(idUsuario);
+  if (!result) {
     throw new AppError(404, "Usuario no encontrado");
   }
-  const filename = result.rows[0].fotoperfil;
-  // Eliminar archivo físico si existe y no es null ni default.jpg
-  if (filename && filename !== "default.jpg") {
-    const imgPath = path.join(PROFILE_PICS_DIR, filename);
-    if (fs.existsSync(imgPath)) {
-      fs.unlinkSync(imgPath);
-    }
-  }
-  // Poner fotoperfil a NULL
-  await pool.query(
-    "UPDATE usuario SET fotoperfil = NULL WHERE id_usuario = $1",
-    [idUsuario]
-  );
-  ok(res, { deleted: true });
+  ok(res, result);
 });
 
 module.exports = {

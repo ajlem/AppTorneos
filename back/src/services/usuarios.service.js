@@ -275,8 +275,6 @@ const loginUsuario = async ({ correo, password }) => {
  * Solo permite cambiar correo, nombre_usuario y password.
  * La contraseña se actualiza con un nuevo hash si se proporciona.
  *
- * NOTA: No maneja otros campos como nombre, apellidos, fecha de nacimiento o género.
- * El controlador updateMe gestiona esos campos directamente con SQL (ver usuarios.controller.js).
  */
 const updateUsuario = async (idUsuario, payload) => {
   const fields = [];
@@ -328,6 +326,126 @@ const deleteUsuario = async (idUsuario) => {
   return Boolean(result.rowCount);
 };
 
+const path = require("path");
+const fs = require("fs");
+
+const PROFILE_PICS_DIR = path.join(__dirname, "../../public/profile_pics");
+
+/**
+ * Devuelve la ruta absoluta de la imagen de perfil de un usuario.
+ * Si no existe, devuelve la de default.jpg. Si tampoco existe, notFound=true.
+ */
+const getUsuarioProfilePicPath = async (idUsuario) => {
+  const result = await pool.query(
+    "SELECT fotoperfil FROM usuario WHERE id_usuario = $1",
+    [idUsuario]
+  );
+  let filename = "default.jpg";
+  if (result.rows.length > 0) {
+    const foto = result.rows[0].fotoperfil;
+    if (foto && foto !== "default.jpg") {
+      filename = foto;
+    }
+  }
+  const imgPath = path.join(PROFILE_PICS_DIR, filename);
+  if (!fs.existsSync(imgPath)) {
+    const defaultPath = path.join(PROFILE_PICS_DIR, "default.jpg");
+    if (!fs.existsSync(defaultPath)) {
+      return { notFound: true };
+    }
+    return { imgPath: defaultPath };
+  }
+  return { imgPath };
+};
+
+/**
+ * Actualiza los datos del usuario autenticado (excepto id_usuario).
+ * Permite correo, nombre_usuario, password, nombre, apellidos, fechanacimiento, genero.
+ */
+const updateMe = async (idUsuario, body) => {
+  // Solo permitir campos válidos
+  const camposPermitidos = [
+    "correo",
+    "nombre_usuario",
+    "password",
+    "nombre",
+    "apellidos",
+    "fechanacimiento",
+    "genero"
+  ];
+  const payload = {};
+  for (const campo of camposPermitidos) {
+    if (body[campo] !== undefined) {
+      payload[campo] = body[campo];
+    }
+  }
+  // Validar fecha (simple, no estricta)
+  if (payload.fechanacimiento && typeof payload.fechanacimiento === "string" && !/^\d{4}-\d{2}-\d{2}$/.test(payload.fechanacimiento)) {
+    throw new Error("fechanacimiento debe tener formato YYYY-MM-DD");
+  }
+  const values = [
+    payload.correo ?? null,
+    payload.nombre_usuario ?? null,
+    payload.password ?? null,
+    payload.nombre ?? null,
+    payload.apellidos ?? null,
+    payload.fechanacimiento ?? null,
+    payload.genero ?? null,
+    idUsuario
+  ];
+  const data = await pool.query(
+    `UPDATE usuario SET
+      correo = COALESCE($1, correo),
+      nombre_usuario = COALESCE($2, nombre_usuario),
+      password_hash = COALESCE(CASE WHEN $3 IS NOT NULL THEN crypt($3, gen_salt('bf')) ELSE NULL END, password_hash),
+      nombre = COALESCE($4, nombre),
+      apellidos = COALESCE($5, apellidos),
+      fechanacimiento = COALESCE($6, fechanacimiento),
+      genero = COALESCE($7, genero)
+    WHERE id_usuario = $8
+    RETURNING id_usuario, correo, nombre_usuario, nombre, apellidos, fechanacimiento, genero, fotoperfil`,
+    values
+  );
+  return data.rows[0] || null;
+};
+
+/**
+ * Sube una nueva foto de perfil y actualiza el campo fotoperfil en la BD.
+ */
+const uploadProfilePic = async (idUsuario, filename) => {
+  await pool.query(
+    "UPDATE usuario SET fotoperfil = $1 WHERE id_usuario = $2",
+    [filename, idUsuario]
+  );
+  return { updated: true, fotoperfil: filename };
+};
+
+/**
+ * Elimina la foto de perfil: borra el archivo físico (si no es default.jpg)
+ * y pone el campo fotoperfil a NULL.
+ */
+const deleteProfilePic = async (idUsuario) => {
+  const result = await pool.query(
+    "SELECT fotoperfil FROM usuario WHERE id_usuario = $1",
+    [idUsuario]
+  );
+  if (!result.rows.length) {
+    return null;
+  }
+  const filename = result.rows[0].fotoperfil;
+  if (filename && filename !== "default.jpg") {
+    const imgPath = path.join(PROFILE_PICS_DIR, filename);
+    if (fs.existsSync(imgPath)) {
+      fs.unlinkSync(imgPath);
+    }
+  }
+  await pool.query(
+    "UPDATE usuario SET fotoperfil = NULL WHERE id_usuario = $1",
+    [idUsuario]
+  );
+  return { deleted: true };
+};
+
 module.exports = {
   listUsuarios,
   getUsuarioById,
@@ -336,4 +454,8 @@ module.exports = {
   getCalendarioUsuario,
   updateUsuario,
   deleteUsuario,
+  getUsuarioProfilePicPath,
+  updateMe,
+  uploadProfilePic,
+  deleteProfilePic,
 };

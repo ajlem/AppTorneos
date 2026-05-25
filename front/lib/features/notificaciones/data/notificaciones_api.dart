@@ -3,13 +3,16 @@ import 'package:front/api/api_response.dart';
 import 'package:front/api/app_torneos_api_client.dart';
 import 'package:front/features/notificaciones/domain/notificacion.dart';
 
+/// API para gestionar notificaciones.
 class NotificacionesApi {
   final AppTorneosApiClient _api;
 
+  /// Crea una instancia de [NotificacionesApi] con la URL base y un cliente HTTP opcional.
   NotificacionesApi({required String baseUrl, http.Client? client})
       : _api = AppTorneosApiClient(baseUrl: baseUrl, client: client);
 
   /// GET /notificaciones/usuario/:idUsuario
+  /// Obtiene todas las notificaciones de un usuario.
   Future<ApiResponse<List<Notificacion>>> getNotificacionesByUsuario(
     int idUsuario,
   ) async {

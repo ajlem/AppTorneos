@@ -7,6 +7,7 @@
  */
 
 const participacionesService = require("../services/participaciones.service");
+const notificacionesService = require("../services/notificaciones.service");
 const {
   ok,
   created,
@@ -141,15 +142,24 @@ const createSolicitudByTorneo = asyncHandler(async (req, res) => {
 });
 
 /**
- * Decide (acepta o rechaza) una solicitud de participación.
+ * Decide (acepta o rechaza) una solicitud de participación en un torneo.
  * El parámetro 'id' de la URL es el idParticipacionEquipo.
  * Requiere el campo booleano 'aceptar'.
+ *
+ * Tras decidir, notifica al usuario que solicitó la participación del resultado.
+ * El fallo en la notificación no interrumpe la respuesta.
  */
 const decidirSolicitud = asyncHandler(async (req, res) => {
   const idParticipacion = parsePositiveInt(req.params.id, "id");
 
   if (typeof req.body.aceptar !== "boolean") {
     throw new AppError(400, "aceptar debe ser booleano");
+  }
+
+  // Recuperamos la solicitud antes de decidir para tener los datos del solicitante
+  const solicitudPrevia = await participacionesService.getParticipacionById(idParticipacion);
+  if (!solicitudPrevia) {
+    throw new AppError(404, "Participacion no encontrada");
   }
 
   const data = await participacionesService.decideSolicitud({
@@ -161,7 +171,41 @@ const decidirSolicitud = asyncHandler(async (req, res) => {
     throw new AppError(404, "Participacion no encontrada");
   }
 
+  // Respuesta principal ya lista — enviamos antes de intentar la notificación
   ok(res, data);
+
+  // Notificación secundaria: al usuario/equipo que pidió participar
+  try {
+    const aceptada = req.body.aceptar;
+
+    // id_usuario_solicitante puede estar en distintos campos según el modelo;
+    // ajusta el nombre de campo según tu schema real.
+    const idUsuarioDestino =
+      solicitudPrevia.id_usuario_solicitante ??
+      solicitudPrevia.id_usuario ??
+      solicitudPrevia.id_capitan;
+
+    if (idUsuarioDestino) {
+      await notificacionesService.crearNotificacion({
+        id_usuario_destino: idUsuarioDestino,
+        tipo: "decision_solicitud_participacion_torneo",
+        titulo: aceptada
+          ? "Participación en torneo aceptada"
+          : "Participación en torneo rechazada",
+        mensaje: aceptada
+          ? "Tu solicitud de participación en el torneo ha sido aceptada."
+          : "Tu solicitud de participación en el torneo ha sido rechazada.",
+        datos: {
+          id_participacion: idParticipacion,
+          id_torneo: solicitudPrevia.id_torneo,
+          id_equipo: solicitudPrevia.id_equipo,
+          aceptada,
+        },
+      });
+    }
+  } catch (notifError) {
+    console.error("[notificaciones] Error al notificar decisión de participación en torneo:", notifError);
+  }
 });
 
 module.exports = {
