@@ -129,6 +129,7 @@ const getTorneoById = async (idTorneo) => {
       t.encuesta,
       t.norma_puntuacion,
       t.preferencia_horario,
+      t.id_campeon_participacion,
       t.tipo_generacion_enfrentamientos
      FROM torneo t
      JOIN categoria c ON c.id_categoria = t.id_categoria

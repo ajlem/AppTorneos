@@ -36,21 +36,25 @@ class TorneoClasificacion {
     final rawItems = json['clasificacion'];
     final items = (rawItems is List)
         ? rawItems
-            .whereType<Map>()
-            .map((e) => TorneoClasificacionItem.fromJson(
+              .whereType<Map>()
+              .map(
+                (e) => TorneoClasificacionItem.fromJson(
                   Map<String, dynamic>.from(e),
-                ))
-            .toList(growable: false)
+                ),
+              )
+              .toList(growable: false)
         : const <TorneoClasificacionItem>[];
 
     return TorneoClasificacion(
       idTorneo: id,
-      torneoNombre: _stringOrNull(json['torneo_nombre'] ?? json['torneoNombre']) ??
-          '',
-      tipoTorneoNombre:
-          _stringOrNull(json['tipo_torneo_nombre'] ?? json['tipoTorneoNombre']),
-      normaPuntuacion:
-          _stringOrNull(json['norma_puntuacion'] ?? json['normaPuntuacion']),
+      torneoNombre:
+          _stringOrNull(json['torneo_nombre'] ?? json['torneoNombre']) ?? '',
+      tipoTorneoNombre: _stringOrNull(
+        json['tipo_torneo_nombre'] ?? json['tipoTorneoNombre'],
+      ),
+      normaPuntuacion: _stringOrNull(
+        json['norma_puntuacion'] ?? json['normaPuntuacion'],
+      ),
       clasificacion: items,
     );
   }
@@ -58,6 +62,7 @@ class TorneoClasificacion {
 
 class TorneoClasificacionItem {
   final int posicion;
+  final int idParticipacionEquipo;
   final int idEquipo;
   final String equipoNombre;
   final int elo;
@@ -65,6 +70,7 @@ class TorneoClasificacionItem {
 
   const TorneoClasificacionItem({
     required this.posicion,
+    required this.idParticipacionEquipo,
     required this.idEquipo,
     required this.equipoNombre,
     required this.elo,
@@ -88,6 +94,9 @@ class TorneoClasificacionItem {
   factory TorneoClasificacionItem.fromJson(Map<String, dynamic> json) {
     return TorneoClasificacionItem(
       posicion: _intOrZero(json['posicion']),
+      idParticipacionEquipo: _intOrZero(
+        json['id_participacion_equipo'] ?? json['idParticipacionEquipo'],
+      ),
       idEquipo: _intOrZero(json['id_equipo'] ?? json['idEquipo']),
       equipoNombre: _stringOrEmpty(
         json['equipo_nombre'] ?? json['equipoNombre'],

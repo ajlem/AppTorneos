@@ -1032,6 +1032,72 @@ const registrarPuntuacionesArbitro = async ({
       }
     }
 
+    // Si tras registrar las puntuaciones no quedan partidos pendientes,
+    // consideramos el torneo finalizado/cerrado y registramos el campeón
+    // (si existe una clasificación).
+    let torneoCerrado = false;
+    let campeonIdParticipacion = null;
+    try {
+      const pendientesRes = await pool.query(
+        `SELECT COUNT(*)::int AS pendientes
+         FROM partido
+         WHERE id_torneo = $1
+           AND estado NOT IN ('acabado', 'cancelado')`,
+        [idTorneo],
+      );
+
+      const pendientes = Number(pendientesRes.rows[0]?.pendientes || 0);
+      // Solo cerramos automáticamente las Ligas; las eliminatorias gestionan
+      // su propio avance/cierre en `torneos.service`.
+      if (pendientes === 0 && esLiga) {
+        // Aseguramos que la clasificación está actualizada
+        if (esLiga && normaLiga) {
+          try {
+            await recomputeClasificacionLiga(pool, { idTorneo, norma: normaLiga });
+          } catch (_) {
+            // ignore recompute errors here
+          }
+        }
+
+        // Obtener el campeón directamente desde la clasificación final.
+        // Si esta consulta falla, igualmente cerramos el torneo para no
+        // dejarlo bloqueado en curso.
+        let primer = null;
+        try {
+          const campeonRes = await pool.query(
+            `SELECT id_participacion_equipo
+             FROM participacion_torneo_equipo
+             WHERE id_torneo = $1
+             ORDER BY puntuacion DESC, id_participacion_equipo ASC
+             LIMIT 1`,
+            [idTorneo],
+          );
+
+          primer = campeonRes.rows[0]
+            ? Number(campeonRes.rows[0].id_participacion_equipo)
+            : null;
+        } catch (_) {
+          // no bloquear si falla la obtención de clasificación
+        }
+
+        if (primer) {
+          await pool.query(
+            `UPDATE torneo SET estado = 'finalizado', id_campeon_participacion = $1 WHERE id_torneo = $2`,
+            [primer, idTorneo],
+          );
+          campeonIdParticipacion = primer;
+        } else {
+          await pool.query(
+            `UPDATE torneo SET estado = 'finalizado' WHERE id_torneo = $1`,
+            [idTorneo],
+          );
+        }
+        torneoCerrado = true;
+      }
+    } catch (_) {
+      // no bloquear el flujo principal por errores auxiliares
+    }
+
     return {
       id_partido: idPartido,
       id_torneo: idTorneo,
@@ -1040,6 +1106,8 @@ const registrarPuntuacionesArbitro = async ({
       elo_aplicado: eloAplicado,
       elo_actualizado: eloActualizado,
       avance_ronda: avance,
+      torneo_cerrado: torneoCerrado,
+      campeon_id_participacion: campeonIdParticipacion,
     };
   } catch (error) {
     await client.query("ROLLBACK");
