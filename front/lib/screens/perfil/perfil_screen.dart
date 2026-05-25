@@ -347,8 +347,6 @@ class _PerfilScreenState extends State<PerfilScreen> {
                                 children: [
                                   _InfoTile(icon: Icons.email_outlined, title: 'Correo', subtitle: _usuario?.correo),
                                   const Divider(height: 1),
-                                  _InfoTile(icon: Icons.cake_outlined, title: 'Fecha de nacimiento', subtitle: _formatoFechaCorta(_usuario?.fechanacimiento) ?? '-'),
-                                  const Divider(height: 1),
                                   _InfoTile(icon: Icons.person_outline, title: 'Género', subtitle: _usuario?.genero ?? '-'),
                                 ],
                               ),

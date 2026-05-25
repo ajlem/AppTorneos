@@ -18,7 +18,6 @@ class _ModificarPerfilScreenState extends State<ModificarPerfilScreen> {
   final _apellidosController = TextEditingController();
   final _nombreUsuarioController = TextEditingController();
   final _correoController = TextEditingController();
-  final _fechaNacimientoController = TextEditingController();
   String? _genero;
   bool _loading = false;
 
@@ -27,9 +26,8 @@ class _ModificarPerfilScreenState extends State<ModificarPerfilScreen> {
     super.initState();
     _nombreController.text = widget.usuario.nombre ?? '';
     _apellidosController.text = widget.usuario.apellidos ?? '';
-    _nombreUsuarioController.text = widget.usuario.nombreUsuario ?? '';
-    _correoController.text = widget.usuario.correo ?? '';
-    _fechaNacimientoController.text = widget.usuario.fechanacimiento ?? '';
+    _nombreUsuarioController.text = widget.usuario.nombreUsuario;
+    _correoController.text = widget.usuario.correo;
     _genero = widget.usuario.genero;
   }
 
@@ -43,7 +41,6 @@ class _ModificarPerfilScreenState extends State<ModificarPerfilScreen> {
         'apellidos': _apellidosController.text,
         'nombre_usuario': _nombreUsuarioController.text,
         'correo': _correoController.text,
-        'fechanacimiento': _fechaNacimientoController.text,
         'genero': _genero,
       };
       payload.removeWhere((k, v) => v == null || v.toString().isEmpty);
@@ -92,12 +89,6 @@ class _ModificarPerfilScreenState extends State<ModificarPerfilScreen> {
                     controller: _correoController,
                     decoration: const InputDecoration(labelText: 'Correo'),
                     keyboardType: TextInputType.emailAddress,
-                  ),
-                  const SizedBox(height: 8),
-                  TextField(
-                    controller: _fechaNacimientoController,
-                    decoration: const InputDecoration(labelText: 'Fecha de nacimiento (YYYY-MM-DD)'),
-                    keyboardType: TextInputType.datetime,
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
