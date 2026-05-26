@@ -145,9 +145,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    final Color selectedColor = colors.primary;
-    final Color unselectedColor = colors.onSurfaceVariant;
+    // Theme colors are accessed inline where needed.
 
     return Scaffold(
       appBar: AppBar(
@@ -234,6 +232,7 @@ class _MainShellState extends State<MainShell> {
         ],
       ),
       floatingActionButton: SpeedDialFab(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex > 5 ? 0 : _currentIndex, // If creating tournament, keep selection
         onDestinationSelected: (int index) {

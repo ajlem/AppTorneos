@@ -405,6 +405,7 @@ class _CategoryShowcaseCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final team = categoria.equipo;
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final elo = team.elo ?? 0;
     final crownState = elo >= 1900
         ? 'Defiende el trono'
@@ -425,15 +426,24 @@ class _CategoryShowcaseCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFF8FCFF), Color(0xFFE8F5FF)],
+              colors: isDark
+                  ? [
+                      theme.colorScheme.surfaceContainerHighest.withOpacity(0.92),
+                      theme.colorScheme.surface.withOpacity(0.94),
+                    ]
+                  : const [Color(0xFFF8FCFF), Color(0xFFE8F5FF)],
             ),
-            border: Border.all(color: const Color(0xFF7DD3FC).withOpacity(0.28)),
+            border: Border.all(
+              color: isDark
+                  ? theme.colorScheme.outlineVariant.withOpacity(0.6)
+                  : const Color(0xFF7DD3FC).withOpacity(0.28),
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withOpacity(isDark ? 0.22 : 0.08),
                 blurRadius: 22,
                 offset: const Offset(0, 10),
               ),
@@ -490,7 +500,9 @@ class _CategoryShowcaseCard extends StatelessWidget {
                           Text(
                             categoria.nombreCategoria,
                             style: theme.textTheme.labelLarge?.copyWith(
-                              color: const Color(0xFF0EA5E9),
+                              color: isDark
+                                  ? theme.colorScheme.primary
+                                  : const Color(0xFF0EA5E9),
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -524,7 +536,9 @@ class _CategoryShowcaseCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.78),
+                          color: isDark
+                              ? theme.colorScheme.surfaceContainerHighest.withOpacity(0.72)
+                              : Colors.white.withOpacity(0.78),
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Column(
@@ -533,7 +547,9 @@ class _CategoryShowcaseCard extends StatelessWidget {
                             Text(
                               'Meta para entrar aquí',
                               style: theme.textTheme.labelMedium?.copyWith(
-                                color: const Color(0xFF0EA5E9),
+                                color: isDark
+                                    ? theme.colorScheme.primary
+                                    : const Color(0xFF0EA5E9),
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -557,12 +573,17 @@ class _CategoryShowcaseCard extends StatelessWidget {
                       child: Text(
                         'Toca para ver torneos y evolución del líder',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: const Color(0xFF0C4A6E),
+                          color: isDark
+                              ? theme.colorScheme.onSurfaceVariant
+                              : const Color(0xFF0C4A6E),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_rounded, color: Color(0xFF0284C7)),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      color: isDark ? theme.colorScheme.primary : const Color(0xFF0284C7),
+                    ),
                   ],
                 ),
               ],
@@ -581,29 +602,34 @@ class _RankBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFBAE6FD).withOpacity(0.24),
+        color: isDark
+            ? theme.colorScheme.primaryContainer.withOpacity(0.52)
+            : const Color(0xFFBAE6FD).withOpacity(0.24),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             '#1',
             style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 18,
-              color: Color(0xFF0284C7),
+              color: isDark ? theme.colorScheme.onPrimaryContainer : const Color(0xFF0284C7),
             ),
           ),
           const SizedBox(height: 2),
           Text(
             '$elo ELO',
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0284C7),
+              color: isDark ? theme.colorScheme.onPrimaryContainer : const Color(0xFF0284C7),
             ),
           ),
         ],
@@ -1105,16 +1131,23 @@ class _StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFBAE6FD).withOpacity(0.24),
+        color: isDark
+            ? theme.colorScheme.primaryContainer.withOpacity(0.55)
+            : const Color(0xFFBAE6FD).withOpacity(0.24),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xFF0284C7),
+        style: TextStyle(
+          color: isDark
+              ? theme.colorScheme.onPrimaryContainer
+              : const Color(0xFF0284C7),
           fontWeight: FontWeight.w700,
           fontSize: 12,
         ),
@@ -1131,15 +1164,25 @@ class _MiniInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.7),
+        color: isDark
+            ? theme.colorScheme.surfaceContainerHighest.withOpacity(0.82)
+            : Colors.white.withOpacity(0.7),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(
         '$label: $value',
-        style: const TextStyle(fontSize: 12),
+        style: TextStyle(
+          fontSize: 12,
+          color: isDark
+              ? theme.colorScheme.onSurface
+              : theme.colorScheme.onSurface,
+        ),
       ),
     );
   }

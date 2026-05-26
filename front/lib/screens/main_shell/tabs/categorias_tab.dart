@@ -540,6 +540,7 @@ class _CategoriaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Material(
       color: Colors.transparent,
@@ -549,15 +550,24 @@ class _CategoriaCard extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFF8FCFF), Color(0xFFE8F5FF)],
+              colors: isDark
+                  ? [
+                      theme.colorScheme.surfaceContainerHighest.withOpacity(0.92),
+                      theme.colorScheme.surface.withOpacity(0.94),
+                    ]
+                  : const [Color(0xFFF8FCFF), Color(0xFFE8F5FF)],
             ),
-            border: Border.all(color: const Color(0xFF7DD3FC).withOpacity(0.28)),
+            border: Border.all(
+              color: isDark
+                  ? theme.colorScheme.outlineVariant.withOpacity(0.6)
+                  : const Color(0xFF7DD3FC).withOpacity(0.28),
+            ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0C4A6E).withOpacity(0.08),
+                color: Colors.black.withOpacity(isDark ? 0.22 : 0.08),
                 blurRadius: 18,
                 offset: const Offset(0, 10),
               ),
@@ -582,7 +592,9 @@ class _CategoriaCard extends StatelessWidget {
                         categoria.nombre,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF0C4A6E),
+                          color: isDark
+                              ? theme.colorScheme.onSurface
+                              : const Color(0xFF0C4A6E),
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -603,7 +615,12 @@ class _CategoriaCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right),
+                Icon(
+                  Icons.chevron_right,
+                  color: isDark
+                      ? theme.colorScheme.onSurfaceVariant
+                      : theme.colorScheme.onSurface,
+                ),
               ],
             ),
           ),
@@ -621,21 +638,34 @@ class _Pill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
-        color: const Color(0xFFBAE6FD).withOpacity(0.28),
+        color: isDark
+            ? theme.colorScheme.primaryContainer.withOpacity(0.55)
+            : const Color(0xFFBAE6FD).withOpacity(0.28),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: const Color(0xFF0284C7)),
+          Icon(
+            icon,
+            size: 14,
+            color: isDark
+                ? theme.colorScheme.onPrimaryContainer
+                : const Color(0xFF0284C7),
+          ),
           const SizedBox(width: 6),
           Text(
             label,
-            style: const TextStyle(
-              color: Color(0xFF0284C7),
+            style: TextStyle(
+              color: isDark
+                  ? theme.colorScheme.onPrimaryContainer
+                  : const Color(0xFF0284C7),
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
