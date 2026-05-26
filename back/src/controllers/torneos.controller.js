@@ -257,6 +257,17 @@ const getParticipacionesTorneo = asyncHandler(async (req, res) => {
   ok(res, data);
 });
 
+const getArbitrosTorneo = asyncHandler(async (req, res) => {
+  const idTorneo = parsePositiveInt(req.params.id, "id");
+  // Verificar que el torneo existe
+  const torneo = await torneosService.getTorneoById(idTorneo);
+  if (!torneo) {
+    throw new AppError(404, "Torneo no encontrado");
+  }
+  const data = await torneosService.getArbitrosByTorneoId(idTorneo);
+  ok(res, data);
+});
+
 module.exports = {
   listTorneos,
   getTorneoById,
@@ -271,4 +282,5 @@ module.exports = {
   generarEnfrentamientos,
   generarBracketEliminacion,
   avanzarRondaEliminacion,
+  getArbitrosTorneo,
 };

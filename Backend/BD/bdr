@@ -242,5 +242,5 @@ ALTER TABLE torneo
 
 -- Crear FK hacia participacion_torneo_equipo si la tabla existe (CREATE ORDER en este script asegura que existe ahora)
 ALTER TABLE torneo
-	ADD CONSTRAINT IF NOT EXISTS torneo_campeon_participacion_fkey
+	ADD CONSTRAINT torneo_campeon_participacion_fkey
 	FOREIGN KEY (id_campeon_participacion) REFERENCES participacion_torneo_equipo(id_participacion_equipo) ON DELETE SET NULL;

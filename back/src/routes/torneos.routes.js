@@ -21,6 +21,7 @@ router.get("/:id/participaciones", controller.getParticipacionesTorneo);
 router.get("/:id/formulario", controller.getFormularioTorneo);
 router.get("/:id/solicitudes", solicitudesController.listSolicitudesByTorneo);
 router.post("/", controller.createTorneo);
+router.get("/:id/arbitros", controller.getArbitrosTorneo); 
 router.post("/:id/solicitudes", solicitudesController.createSolicitudByTorneo);
 router.put("/:id", authMiddleware, controller.updateTorneo);
 router.put("/:id/formulario", controller.updateFormularioTorneo);

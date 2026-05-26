@@ -1,6 +1,7 @@
 services:
   postgres:
     image: postgres:15
+    container_name: app_postgres
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: password123
@@ -19,6 +20,7 @@ services:
 
   app:
     build: .
+    container_name: app_node
     command: sh -c "npm install && npm run dev"
     ports:
       - "3000:3000"
