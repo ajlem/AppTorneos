@@ -52,7 +52,9 @@ class TorneoDetalleScreen extends StatefulWidget {
 
 class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
   late final TorneosApi _api = TorneosApi(baseUrl: ApiConfig.baseUrl);
-  late final Future<Torneo> _futureTorneo = _api.fetchTorneoById(widget.torneoId);
+  late final Future<Torneo> _futureTorneo = _api.fetchTorneoById(
+    widget.torneoId,
+  );
 
   static String _norm(String value) {
     var v = value.trim().toLowerCase();
@@ -83,7 +85,15 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
 
   static bool _isEstadoVisible(Torneo torneo) {
     final estado = _norm(torneo.estado ?? '');
-    return estado == 'en_curso' || estado == 'acabado';
+    return estado == 'en_curso' ||
+        estado == 'acabado' ||
+        estado == 'cerrado' ||
+        estado == 'finalizado';
+  }
+
+  static bool _isTorneoCerrado(Torneo torneo) {
+    final estado = _norm(torneo.estado ?? '');
+    return estado == 'cerrado' || estado == 'finalizado' || estado == 'acabado';
   }
 
   static bool _isLiga(Torneo torneo) {
@@ -117,6 +127,10 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
         return 'En curso';
       case 'acabado':
         return 'Acabado';
+      case 'finalizado':
+        return 'Finalizado';
+      case 'cerrado':
+        return 'Cerrado';
       case 'cancelado':
         return 'Cancelado';
       default:
@@ -145,18 +159,20 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
         ? null
         : _prettyEstado(torneo.estado!);
 
-    final tipo = (torneo.tipoTorneoNombre == null ||
+    final tipo =
+        (torneo.tipoTorneoNombre == null ||
             torneo.tipoTorneoNombre!.trim().isEmpty)
         ? null
         : torneo.tipoTorneoNombre!.trim();
 
-    final categoria = (torneo.categoriaNombre == null ||
+    final categoria =
+        (torneo.categoriaNombre == null ||
             torneo.categoriaNombre!.trim().isEmpty)
         ? null
         : torneo.categoriaNombre!.trim();
 
-    final descripcion = (torneo.descripcion == null ||
-            torneo.descripcion!.trim().isEmpty)
+    final descripcion =
+        (torneo.descripcion == null || torneo.descripcion!.trim().isEmpty)
         ? null
         : torneo.descripcion!.trim();
 
@@ -182,10 +198,7 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            torneo.nombre,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          Text(torneo.nombre, style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           if (features.isNotEmpty)
             Wrap(
@@ -202,10 +215,7 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
             ),
           if (descripcion != null) ...[
             const SizedBox(height: 12),
-            Text(
-              descripcion,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(descripcion, style: Theme.of(context).textTheme.bodyMedium),
           ],
         ],
       ),
@@ -244,9 +254,7 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
           itemBuilder: (context, index) {
             final it = items[index];
             return ListTile(
-              leading: CircleAvatar(
-                child: Text('${it.posicion}'),
-              ),
+              leading: CircleAvatar(child: Text('${it.posicion}')),
               title: Text(it.equipoNombre),
               subtitle: Text('ELO: ${it.elo}'),
               trailing: Text(
@@ -257,6 +265,344 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
           },
         );
       },
+    );
+  }
+
+  Widget _buildClosedRanking(Torneo torneo) {
+    return FutureBuilder<TorneoClasificacion>(
+      future: _api.fetchClasificacionTorneo(torneo.id),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.all(12),
+            child: Text('Error cargando ranking: ${snapshot.error}'),
+          );
+        }
+
+        final items =
+            snapshot.data?.clasificacion ?? const <TorneoClasificacionItem>[];
+        if (items.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('Aún no hay ranking final disponible.'),
+          );
+        }
+
+        if (_isLiga(torneo)) {
+          return _buildLigaRanking(torneo, items);
+        }
+
+        if (_isEliminacionPorSerie(torneo)) {
+          return _buildSerieRanking(torneo, items);
+        }
+
+        return _buildEliminacionDirectaRanking(torneo, items);
+      },
+    );
+  }
+
+  TorneoClasificacionItem? _championFor(
+    Torneo torneo,
+    List<TorneoClasificacionItem> items,
+  ) {
+    final idCampeon = torneo.idCampeonParticipacion;
+    if (idCampeon != null) {
+      for (final item in items) {
+        if (item.idParticipacionEquipo == idCampeon) {
+          return item;
+        }
+      }
+    }
+    return items.isEmpty ? null : items.first;
+  }
+
+  Widget _buildRankingHeader({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [colors.primaryContainer, colors.secondaryContainer],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(icon, color: colors.primary, size: 30),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 4),
+                Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPodiumCard({
+    required TorneoClasificacionItem item,
+    required Color accent,
+    required String label,
+  }) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accent.withValues(alpha: 0.28), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: colors.shadow.withValues(alpha: 0.06),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: accent,
+            child: Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.onPrimary,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          EquipoNetworkAvatar(
+            equipoId: item.idEquipo,
+            baseUrl: ApiConfig.baseUrl,
+            size: 44,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            item.equipoNombre,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall,
+          ),
+          const SizedBox(height: 4),
+          Text('${item.puntos} pts', style: theme.textTheme.labelMedium),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRankingTile(TorneoClasificacionItem item) {
+    final colors = Theme.of(context).colorScheme;
+    final isTopThree = item.posicion <= 3;
+    final accent = switch (item.posicion) {
+      1 => Colors.amber,
+      2 => Colors.blueGrey,
+      3 => Colors.deepOrange,
+      _ => colors.outline,
+    };
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: accent.withValues(alpha: isTopThree ? 0.20 : 0.12),
+          child: Text('${item.posicion}'),
+        ),
+        title: Text(item.equipoNombre),
+        subtitle: Text('ELO ${item.elo} · ${item.puntos} pts'),
+        trailing: isTopThree ? Icon(Icons.emoji_events, color: accent) : null,
+      ),
+    );
+  }
+
+  Widget _buildLigaRanking(Torneo torneo, List<TorneoClasificacionItem> items) {
+    final champion = _championFor(torneo, items);
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        _buildRankingHeader(
+          title: 'Clasificación final',
+          subtitle: 'Formato liga: ranking completo por puntos.',
+          icon: Icons.leaderboard,
+        ),
+        if (champion != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.emoji_events, color: Colors.amber),
+                title: Text('Campeón: ${champion.equipoNombre}'),
+                subtitle: Text('${champion.puntos} pts · ELO ${champion.elo}'),
+              ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            children: [
+              for (final item in items) ...[
+                _buildRankingTile(item),
+                const SizedBox(height: 8),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEliminacionDirectaRanking(
+    Torneo torneo,
+    List<TorneoClasificacionItem> items,
+  ) {
+    final champion = _championFor(torneo, items);
+    final podium = items.take(4).toList(growable: false);
+
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        _buildRankingHeader(
+          title: 'Podio del torneo',
+          subtitle:
+              'Formato eliminatorio: se destacan las primeras posiciones.',
+          icon: Icons.emoji_events,
+        ),
+        if (champion != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.workspace_premium,
+                  color: Colors.amber,
+                ),
+                title: Text('Campeón: ${champion.equipoNombre}'),
+                subtitle: Text('${champion.puntos} pts · ELO ${champion.elo}'),
+              ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final item in podium)
+                SizedBox(
+                  width: MediaQuery.of(context).size.width > 700
+                      ? 220
+                      : (MediaQuery.of(context).size.width - 44) / 2,
+                  child: _buildPodiumCard(
+                    item: item,
+                    accent: switch (item.posicion) {
+                      1 => Colors.amber,
+                      2 => Colors.blueGrey,
+                      3 => Colors.deepOrange,
+                      _ => Theme.of(context).colorScheme.primary,
+                    },
+                    label: '${item.posicion}º',
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            children: [
+              for (final item in items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _buildRankingTile(item),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSerieRanking(
+    Torneo torneo,
+    List<TorneoClasificacionItem> items,
+  ) {
+    final champion = _championFor(torneo, items);
+
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        _buildRankingHeader(
+          title: 'Ranking acumulado por series',
+          subtitle:
+              'Formato eliminación por serie: suma de puntos y resultado final.',
+          icon: Icons.view_module,
+        ),
+        if (champion != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Card(
+              color: Theme.of(context).colorScheme.secondaryContainer,
+              child: ListTile(
+                leading: const Icon(Icons.emoji_events, color: Colors.amber),
+                title: Text('Serie campeona: ${champion.equipoNombre}'),
+                subtitle: Text('${champion.puntos} pts acumulados'),
+              ),
+            ),
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            children: [
+              for (final item in items)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Card(
+                    child: ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.tertiaryContainer,
+                        child: Text('${item.posicion}'),
+                      ),
+                      title: Text(item.equipoNombre),
+                      subtitle: Text('Acumulado por series · ELO ${item.elo}'),
+                      trailing: Text('${item.puntos} pts'),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -300,9 +646,7 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.torneoNombre ?? 'Detalle del torneo'),
-      ),
+      appBar: AppBar(title: Text(widget.torneoNombre ?? 'Detalle del torneo')),
       body: FutureBuilder<Torneo>(
         future: _futureTorneo,
         builder: (context, snapshot) {
@@ -337,6 +681,8 @@ class _TorneoDetalleScreenState extends State<TorneoDetalleScreen> {
                 'La clasificación/bracket se mostrará cuando el torneo esté en curso o acabado.',
               ),
             );
+          } else if (_isTorneoCerrado(torneo)) {
+            content = _buildClosedRanking(torneo);
           } else if (isLiga) {
             content = _LigaDetalleView(
               api: _api,
@@ -401,10 +747,7 @@ class _LigaDetalleViewState extends State<_LigaDetalleView> {
                 value: _LigaModo.clasificacion,
                 label: Text('Clasificación'),
               ),
-              ButtonSegment(
-                value: _LigaModo.jornada,
-                label: Text('Jornada'),
-              ),
+              ButtonSegment(value: _LigaModo.jornada, label: Text('Jornada')),
             ],
             selected: selection,
             onSelectionChanged: (value) {
@@ -426,11 +769,14 @@ class _LigaDetalleViewState extends State<_LigaDetalleView> {
                     if (snapshot.hasError) {
                       return Padding(
                         padding: const EdgeInsets.all(16),
-                        child: Text('Error cargando partidos: ${snapshot.error}'),
+                        child: Text(
+                          'Error cargando partidos: ${snapshot.error}',
+                        ),
                       );
                     }
 
-                    final partidos = snapshot.data?.partidos ?? const <TorneoPartido>[];
+                    final partidos =
+                        snapshot.data?.partidos ?? const <TorneoPartido>[];
                     if (partidos.isEmpty) {
                       return const Padding(
                         padding: EdgeInsets.all(16),
@@ -496,11 +842,12 @@ class _BracketSeriesView extends StatelessWidget {
     final ordenSerie = p.ordenSerie ?? 0;
     final next = p.idPartidoSiguiente ?? 0;
 
-    final ids = p.equipos
-        .map((e) => e.idParticipacionEquipo)
-        .where((v) => v > 0)
-        .toList(growable: false)
-      ..sort();
+    final ids =
+        p.equipos
+            .map((e) => e.idParticipacionEquipo)
+            .where((v) => v > 0)
+            .toList(growable: false)
+          ..sort();
 
     final participantsKey = ids.join(',');
     if (participantsKey.isNotEmpty) {
@@ -524,14 +871,20 @@ class _BracketSeriesView extends StatelessWidget {
     if (juegos.isEmpty) return null;
     final estados = juegos.map((g) => _normEstado(g.estado)).toSet();
     if (estados.contains('en_curso')) return 'en_curso';
-    if (estados.isNotEmpty && estados.every((e) => e == 'acabado')) return 'acabado';
-    if (estados.isNotEmpty && estados.every((e) => e == 'cancelado')) return 'cancelado';
-    if (estados.contains('cancelado') && !estados.contains('planificado')) return 'cancelado';
+    if (estados.isNotEmpty && estados.every((e) => e == 'acabado'))
+      return 'acabado';
+    if (estados.isNotEmpty && estados.every((e) => e == 'cancelado'))
+      return 'cancelado';
+    if (estados.contains('cancelado') && !estados.contains('planificado'))
+      return 'cancelado';
     if (estados.contains('planificado')) return 'planificado';
     return juegos.first.estado;
   }
 
-  static TorneoPartido _aggregateSerie(List<TorneoPartido> juegos, {required int baseOrden}) {
+  static TorneoPartido _aggregateSerie(
+    List<TorneoPartido> juegos, {
+    required int baseOrden,
+  }) {
     final sorted = [...juegos];
     sorted.sort((a, b) {
       final oa = a.ordenRonda ?? 0;
@@ -569,13 +922,19 @@ class _BracketSeriesView extends StatelessWidget {
     }
 
     final equiposAgg = puntosByParticipacion.values.toList(growable: false);
-    equiposAgg.sort((a, b) => a.idParticipacionEquipo.compareTo(b.idParticipacionEquipo));
+    equiposAgg.sort(
+      (a, b) => a.idParticipacionEquipo.compareTo(b.idParticipacionEquipo),
+    );
 
     int? ganador;
     final estado = _mergeEstado(sorted);
     if (estado == 'acabado' && equiposAgg.length >= 2) {
-      final max = equiposAgg.map((e) => e.punto).reduce((a, b) => a > b ? a : b);
-      final maxOnes = equiposAgg.where((e) => e.punto == max).toList(growable: false);
+      final max = equiposAgg
+          .map((e) => e.punto)
+          .reduce((a, b) => a > b ? a : b);
+      final maxOnes = equiposAgg
+          .where((e) => e.punto == max)
+          .toList(growable: false);
       if (maxOnes.length == 1) {
         ganador = maxOnes.first.idParticipacionEquipo;
       }
@@ -596,10 +955,12 @@ class _BracketSeriesView extends StatelessWidget {
   }
 
   List<_BracketNode> _toNodes() {
-    final inRounds = partidos.where((p) => p.ronda != null).toList(growable: false);
+    final inRounds = partidos
+        .where((p) => p.ronda != null)
+        .toList(growable: false);
     final rondasPorSerie = _getRondasPorSerie(normaPuntuacion);
     final esEliminacionPorSerie = _isEliminacionPorSerie();
-    
+
     if (!agrupadoPorSerie) {
       return inRounds
           .map(
@@ -617,7 +978,7 @@ class _BracketSeriesView extends StatelessWidget {
     final groups = <String, List<TorneoPartido>>{};
     for (final p in inRounds) {
       final ronda = p.ronda ?? 0;
-      
+
       String fullKey;
       if (esEliminacionPorSerie && rondasPorSerie > 1) {
         // Para eliminación por serie: agrupar SOLO por bloque y serie
@@ -629,31 +990,29 @@ class _BracketSeriesView extends StatelessWidget {
         // Para otros torneos: solo agrupar por ronda
         fullKey = _serieGroupKey(p);
       }
-      
+
       groups.putIfAbsent(fullKey, () => <TorneoPartido>[]).add(p);
     }
 
     final nodes = <_BracketNode>[];
     for (final entry in groups.entries) {
       final juegos = entry.value;
-      final baseOrden = juegos.map(_baseOrden).fold<int>(0, (acc, v) => acc == 0 ? v : (v < acc ? v : acc));
+      final baseOrden = juegos
+          .map(_baseOrden)
+          .fold<int>(0, (acc, v) => acc == 0 ? v : (v < acc ? v : acc));
       final display = juegos.length <= 1
           ? juegos.first
           : _aggregateSerie(juegos, baseOrden: baseOrden);
 
       nodes.add(
-        _BracketNode(
-          display: display,
-          juegos: juegos,
-          sortKey: baseOrden,
-        ),
+        _BracketNode(display: display, juegos: juegos, sortKey: baseOrden),
       );
     }
 
     nodes.sort((a, b) {
       final ra = a.display.ronda ?? 0;
       final rb = b.display.ronda ?? 0;
-      
+
       if (esEliminacionPorSerie && rondasPorSerie > 1) {
         final blockeA = ((ra - 1) ~/ rondasPorSerie);
         final blockeB = ((rb - 1) ~/ rondasPorSerie);
@@ -665,7 +1024,7 @@ class _BracketSeriesView extends StatelessWidget {
       } else {
         if (ra != rb) return ra.compareTo(rb);
       }
-      
+
       if (a.sortKey != b.sortKey) return a.sortKey.compareTo(b.sortKey);
       return a.display.idPartido.compareTo(b.display.idPartido);
     });
@@ -684,12 +1043,12 @@ class _BracketSeriesView extends StatelessWidget {
     for (final n in nodes) {
       final ronda = n.display.ronda;
       if (ronda == null) continue;
-      
+
       // Si es "Eliminación por serie" con subrondas, agrupar por bloque; si no, agrupar por ronda
-      final displayRound = (esEliminacionPorSerie && rondasPorSerie > 1) 
-          ? ((ronda - 1) ~/ rondasPorSerie)  
+      final displayRound = (esEliminacionPorSerie && rondasPorSerie > 1)
+          ? ((ronda - 1) ~/ rondasPorSerie)
           : ronda;
-      
+
       roundsMap.putIfAbsent(displayRound, () => <_BracketNode>[]).add(n);
     }
 
@@ -703,7 +1062,8 @@ class _BracketSeriesView extends StatelessWidget {
     final orderedRounds = roundsMap.keys.toList(growable: false)..sort();
 
     final currentRound = orderedRounds.firstWhere(
-      (r) => roundsMap[r]!.any((n) => _normEstado(n.display.estado) != 'acabado'),
+      (r) =>
+          roundsMap[r]!.any((n) => _normEstado(n.display.estado) != 'acabado'),
       orElse: () => orderedRounds.last,
     );
     for (final r in orderedRounds) {
@@ -726,14 +1086,15 @@ class _BracketSeriesView extends StatelessWidget {
 
     final firstRound = orderedRounds.first;
     final totalMatchesFirst = roundsMap[firstRound]!.length;
-    final totalWidth = orderedRounds.length * cardWidth +
+    final totalWidth =
+        orderedRounds.length * cardWidth +
         (orderedRounds.length - 1) * roundGap +
         24;
 
     final initialStep = cardHeight + baseGap;
-    final totalHeight =
-        (totalMatchesFirst <= 1) ? cardHeight + 24 :
-        ((totalMatchesFirst - 1) * initialStep + cardHeight + 24);
+    final totalHeight = (totalMatchesFirst <= 1)
+        ? cardHeight + 24
+        : ((totalMatchesFirst - 1) * initialStep + cardHeight + 24);
 
     final rectsByRound = <int, List<Rect>>{};
     final items = <Widget>[];
@@ -766,7 +1127,9 @@ class _BracketSeriesView extends StatelessWidget {
             height: rect.height,
             child: _MatchCard(
               partido: node.display,
-              juegosSerie: node.juegos.length > 1 ? node.juegos : const <TorneoPartido>[],
+              juegosSerie: node.juegos.length > 1
+                  ? node.juegos
+                  : const <TorneoPartido>[],
               compact: true,
               bracketLabel: (esEliminacionPorSerie && rondasPorSerie > 1)
                   ? 'Bloque ${roundNumber + 1} · Serie ${node.display.ordenSerie ?? 0}'
@@ -917,17 +1280,18 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
       });
     }
 
-    final partidosJornada = (groups[current] ?? const <TorneoPartido>[]).toList(growable: false)
-      ..sort((a, b) {
-        final fa = a.fechaHora ?? '';
-        final fb = b.fechaHora ?? '';
-        final c = fa.compareTo(fb);
-        if (c != 0) return c;
-        final oa = a.ordenRonda ?? 0;
-        final ob = b.ordenRonda ?? 0;
-        if (oa != ob) return oa.compareTo(ob);
-        return a.idPartido.compareTo(b.idPartido);
-      });
+    final partidosJornada =
+        (groups[current] ?? const <TorneoPartido>[]).toList(growable: false)
+          ..sort((a, b) {
+            final fa = a.fechaHora ?? '';
+            final fb = b.fechaHora ?? '';
+            final c = fa.compareTo(fb);
+            if (c != 0) return c;
+            final oa = a.ordenRonda ?? 0;
+            final ob = b.ordenRonda ?? 0;
+            if (oa != ob) return oa.compareTo(ob);
+            return a.idPartido.compareTo(b.idPartido);
+          });
 
     Widget resultFor(TorneoPartido partido) {
       final equipos = partido.equipos;
@@ -935,7 +1299,10 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
       final b = equipos.length > 1 ? equipos[1] : null;
       final estado = _normEstado(partido.estado);
 
-      final showScore = a != null && b != null && (estado == 'en_curso' || estado == 'acabado');
+      final showScore =
+          a != null &&
+          b != null &&
+          (estado == 'en_curso' || estado == 'acabado');
       if (showScore) {
         return Text(
           '${a.punto} - ${b.punto}',
@@ -944,11 +1311,9 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
         );
       }
 
-        final label = (estado.isEmpty || estado == 'planificado')
+      final label = (estado.isEmpty || estado == 'planificado')
           ? 'Aún no ha empezado'
-          : (estado == 'en_curso'
-              ? 'En curso'
-            : prettyEstadoPartido(estado));
+          : (estado == 'en_curso' ? 'En curso' : prettyEstadoPartido(estado));
 
       return Text(
         label,
@@ -968,7 +1333,9 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
           child: Row(
             children: [
               IconButton(
-                onPressed: current > 1 ? () => setState(() => _jornada = current - 1) : null,
+                onPressed: current > 1
+                    ? () => setState(() => _jornada = current - 1)
+                    : null,
                 icon: const Icon(Icons.chevron_left),
                 tooltip: 'Jornada anterior',
               ),
@@ -981,7 +1348,9 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                 ),
               ),
               IconButton(
-                onPressed: current < maxJornada ? () => setState(() => _jornada = current + 1) : null,
+                onPressed: current < maxJornada
+                    ? () => setState(() => _jornada = current + 1)
+                    : null,
                 icon: const Icon(Icons.chevron_right),
                 tooltip: 'Jornada siguiente',
               ),
@@ -1005,7 +1374,10 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                     final isJornadaActual = (p.jornada ?? 0) == jornadaActual;
                     final isAcabado = _isAcabado(p);
 
-                    final showPred = isJornadaActual && !isAcabado && _shouldFetchPrediccion(p);
+                    final showPred =
+                        isJornadaActual &&
+                        !isAcabado &&
+                        _shouldFetchPrediccion(p);
 
                     // Si el partido tiene más de dos equipos, mostrar un ExpansionTile
                     // con la fecha/hora y, al desplegar, el ranking de puntos.
@@ -1014,17 +1386,23 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                       equiposMulti.sort((x, y) => y.punto.compareTo(x.punto));
                       final allZero = equiposMulti.every((e) => e.punto == 0);
 
-                      DateTime? dt = _MatchCard._tryParseDate(p.fechaHora)?.toLocal();
+                      DateTime? dt = _MatchCard._tryParseDate(
+                        p.fechaHora,
+                      )?.toLocal();
                       String subtitle;
                       if (dt == null) {
-                        subtitle = p.lugar != null && p.lugar!.trim().isNotEmpty ? p.lugar!.trim() : '';
+                        subtitle = p.lugar != null && p.lugar!.trim().isNotEmpty
+                            ? p.lugar!.trim()
+                            : '';
                       } else {
                         final hora = TimeOfDay.fromDateTime(dt).format(context);
-                        subtitle = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} · $hora';
+                        subtitle =
+                            '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} · $hora';
                       }
 
                       final tile = (PartidoPrediccion? pred) {
-                        final probsById = pred?.normalizedProbsForEquipoIds(
+                        final probsById =
+                            pred?.normalizedProbsForEquipoIds(
                               equiposMulti.map((e) => e.idEquipo),
                             ) ??
                             const <int, double>{};
@@ -1035,76 +1413,117 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                             ? null
                             : probsById.values.reduce((a, b) => a < b ? a : b);
 
-                        String fmtProb(double p) => '${(p * 100).toStringAsFixed(2)}%';
+                        String fmtProb(double p) =>
+                            '${(p * 100).toStringAsFixed(2)}%';
 
                         return Card(
                           elevation: 2,
                           clipBehavior: Clip.antiAlias,
                           child: ExpansionTile(
-                            title: Text('Partido (${p.equipos.length} equipos)'),
+                            title: Text(
+                              'Partido (${p.equipos.length} equipos)',
+                            ),
                             subtitle: subtitle.isEmpty ? null : Text(subtitle),
                             children: [
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  6,
+                                  12,
+                                  12,
+                                ),
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
-                                    ...equiposMulti.asMap().entries.map((entry) {
-                                      final idx = entry.key;
-                                      final e = entry.value;
-                                      final name = e.equipoNombre.trim().isEmpty ? 'TBD' : e.equipoNombre.trim();
+                                    ...equiposMulti
+                                        .asMap()
+                                        .entries
+                                        .map((entry) {
+                                          final idx = entry.key;
+                                          final e = entry.value;
+                                          final name =
+                                              e.equipoNombre.trim().isEmpty
+                                              ? 'TBD'
+                                              : e.equipoNombre.trim();
 
-                                      final prob = probsById[e.idEquipo];
-                                        final allEqual = (maxProb != null && minProb != null && maxProb == minProb);
-                                        final color = (prob != null && maxProb != null && !allEqual && prob == maxProb)
-                                          ? Colors.green
-                                          : (prob != null && !allEqual ? Colors.red : null);
+                                          final prob = probsById[e.idEquipo];
+                                          final allEqual =
+                                              (maxProb != null &&
+                                              minProb != null &&
+                                              maxProb == minProb);
+                                          final color =
+                                              (prob != null &&
+                                                  maxProb != null &&
+                                                  !allEqual &&
+                                                  prob == maxProb)
+                                              ? Colors.green
+                                              : (prob != null && !allEqual
+                                                    ? Colors.red
+                                                    : null);
 
-                                      return Padding(
-                                        padding: const EdgeInsets.only(bottom: 8),
-                                        child: Row(
-                                          children: [
-                                            CircleAvatar(
-                                              radius: 14,
-                                              child: Text(
-                                                '${idx + 1}',
-                                                style: Theme.of(context).textTheme.bodySmall,
-                                              ),
+                                          return Padding(
+                                            padding: const EdgeInsets.only(
+                                              bottom: 8,
                                             ),
-                                            const SizedBox(width: 12),
-                                            Expanded(
-                                              child: Row(
-                                                children: [
-                                                  Expanded(child: Text(name)),
-                                                  if (prob != null) ...[
-                                                    const SizedBox(width: 8),
-                                                    Text(
-                                                      fmtProb(prob),
-                                                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                                            color: color,
-                                                            fontWeight: FontWeight.w800,
-                                                          ),
-                                                    ),
-                                                  ],
-                                                ],
-                                              ),
+                                            child: Row(
+                                              children: [
+                                                CircleAvatar(
+                                                  radius: 14,
+                                                  child: Text(
+                                                    '${idx + 1}',
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.bodySmall,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(name),
+                                                      ),
+                                                      if (prob != null) ...[
+                                                        const SizedBox(
+                                                          width: 8,
+                                                        ),
+                                                        Text(
+                                                          fmtProb(prob),
+                                                          style: Theme.of(context)
+                                                              .textTheme
+                                                              .labelMedium
+                                                              ?.copyWith(
+                                                                color: color,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w800,
+                                                              ),
+                                                        ),
+                                                      ],
+                                                    ],
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Text(
+                                                  '${e.punto}',
+                                                  style: Theme.of(
+                                                    context,
+                                                  ).textTheme.bodyMedium,
+                                                ),
+                                              ],
                                             ),
-                                            const SizedBox(width: 12),
-                                            Text(
-                                              '${e.punto}',
-                                              style: Theme.of(context).textTheme.bodyMedium,
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }).toList(growable: false),
+                                          );
+                                        })
+                                        .toList(growable: false),
                                     if (allZero) ...[
                                       const SizedBox(height: 8),
                                       Text(
                                         'Aún no se tienen los resultados.',
-                                        style: theme.textTheme.labelSmall?.copyWith(
-                                          color: colors.onSurfaceVariant,
-                                        ),
+                                        style: theme.textTheme.labelSmall
+                                            ?.copyWith(
+                                              color: colors.onSurfaceVariant,
+                                            ),
                                       ),
                                     ],
                                   ],
@@ -1129,8 +1548,13 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                     }
 
                     Widget buildCard(PartidoPrediccion? pred) {
-                      final ids = <int>[if (a != null) a.idEquipo, if (b != null) b.idEquipo];
-                      final probsById = pred?.normalizedProbsForEquipoIds(ids) ?? const <int, double>{};
+                      final ids = <int>[
+                        if (a != null) a.idEquipo,
+                        if (b != null) b.idEquipo,
+                      ];
+                      final probsById =
+                          pred?.normalizedProbsForEquipoIds(ids) ??
+                          const <int, double>{};
                       final maxProb = probsById.isEmpty
                           ? null
                           : probsById.values.reduce((x, y) => x > y ? x : y);
@@ -1141,7 +1565,8 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                       Color? colorFor(int idEquipo) {
                         final p = probsById[idEquipo];
                         if (p == null || maxProb == null) return null;
-                        final allEqual = (minProb != null && minProb == maxProb);
+                        final allEqual =
+                            (minProb != null && minProb == maxProb);
                         if (allEqual) return null;
                         return p == maxProb ? Colors.green : Colors.red;
                       }
@@ -1150,22 +1575,30 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                         elevation: 2,
                         clipBehavior: Clip.antiAlias,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
                           child: Row(
                             children: [
                               Expanded(
                                 child: _EquipoCell(
                                   equipo: a,
                                   alignLeft: true,
-                                  probabilidadVictoria:
-                                      a == null ? null : probsById[a.idEquipo],
-                                  probColor:
-                                      a == null ? null : colorFor(a.idEquipo),
+                                  probabilidadVictoria: a == null
+                                      ? null
+                                      : probsById[a.idEquipo],
+                                  probColor: a == null
+                                      ? null
+                                      : colorFor(a.idEquipo),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               ConstrainedBox(
-                                constraints: const BoxConstraints(minWidth: 72, maxWidth: 110),
+                                constraints: const BoxConstraints(
+                                  minWidth: 72,
+                                  maxWidth: 110,
+                                ),
                                 child: Center(child: resultFor(p)),
                               ),
                               const SizedBox(width: 8),
@@ -1173,10 +1606,12 @@ class _JornadaNavigatorViewState extends State<_JornadaNavigatorView> {
                                 child: _EquipoCell(
                                   equipo: b,
                                   alignLeft: false,
-                                  probabilidadVictoria:
-                                      b == null ? null : probsById[b.idEquipo],
-                                  probColor:
-                                      b == null ? null : colorFor(b.idEquipo),
+                                  probabilidadVictoria: b == null
+                                      ? null
+                                      : probsById[b.idEquipo],
+                                  probColor: b == null
+                                      ? null
+                                      : colorFor(b.idEquipo),
                                 ),
                               ),
                             ],
@@ -1230,7 +1665,7 @@ class _EquipoCell extends StatelessWidget {
     final probLabel = (prob == null)
         ? null
         : '${(prob * 100).toStringAsFixed(2)}%';
-    
+
     final avatar = equipo != null
         ? EquipoNetworkAvatar(
             equipoId: equipo!.idEquipo,
@@ -1281,18 +1716,12 @@ class _EquipoCell extends StatelessWidget {
     );
 
     return Row(
-      mainAxisAlignment: alignLeft ? MainAxisAlignment.start : MainAxisAlignment.end,
+      mainAxisAlignment: alignLeft
+          ? MainAxisAlignment.start
+          : MainAxisAlignment.end,
       children: alignLeft
-          ? [
-              avatar,
-              const SizedBox(width: 8),
-              text,
-            ]
-          : [
-              text,
-              const SizedBox(width: 8),
-              avatar,
-            ],
+          ? [avatar, const SizedBox(width: 8), text]
+          : [text, const SizedBox(width: 8), avatar],
     );
   }
 }
@@ -1428,20 +1857,29 @@ class _MatchCardState extends State<_MatchCard> {
     final fechaLabel = localDate == null
         ? null
         : '${localDate.day.toString().padLeft(2, '0')}/${localDate.month.toString().padLeft(2, '0')}/${localDate.year.toString().padLeft(4, '0')}';
-    final horaLabel = localDate == null ? null : TimeOfDay.fromDateTime(localDate).format(context);
-    final lugarLabel = (partido.lugar == null || partido.lugar!.trim().isEmpty) ? null : partido.lugar!.trim();
+    final horaLabel = localDate == null
+        ? null
+        : TimeOfDay.fromDateTime(localDate).format(context);
+    final lugarLabel = (partido.lugar == null || partido.lugar!.trim().isEmpty)
+        ? null
+        : partido.lugar!.trim();
 
     final estado = (partido.estado == null || partido.estado!.trim().isEmpty)
         ? null
         : (partido.estado!.trim().toLowerCase() == 'acabado'
-            ? 'Acabado'
-            : (partido.estado!.trim().toLowerCase() == 'en_curso' ? 'En curso' : null));
+              ? 'Acabado'
+              : (partido.estado!.trim().toLowerCase() == 'en_curso'
+                    ? 'En curso'
+                    : null));
 
     TorneoPartidoEquipo? winner;
     if (equipos.length >= 2) {
       final max = equipos.map((e) => e.punto).reduce((a, b) => a > b ? a : b);
-      final maxOnes = equipos.where((e) => e.punto == max).toList(growable: false);
-      if (maxOnes.length == 1 && (partido.estado ?? '').trim().toLowerCase() == 'acabado') {
+      final maxOnes = equipos
+          .where((e) => e.punto == max)
+          .toList(growable: false);
+      if (maxOnes.length == 1 &&
+          (partido.estado ?? '').trim().toLowerCase() == 'acabado') {
         winner = maxOnes.first;
       }
     }
@@ -1461,14 +1899,15 @@ class _MatchCardState extends State<_MatchCard> {
         : 'Partido (${equipos.length} equipos)';
 
     Widget buildInner(PartidoPrediccion? pred) {
-      final probsById = pred?.normalizedProbsForEquipoIds(equipos.map((e) => e.idEquipo)) ??
-        const <int, double>{};
+      final probsById =
+          pred?.normalizedProbsForEquipoIds(equipos.map((e) => e.idEquipo)) ??
+          const <int, double>{};
       final maxProb = probsById.isEmpty
-        ? null
-        : probsById.values.reduce((x, y) => x > y ? x : y);
+          ? null
+          : probsById.values.reduce((x, y) => x > y ? x : y);
       final minProb = probsById.isEmpty
-        ? null
-        : probsById.values.reduce((x, y) => x < y ? x : y);
+          ? null
+          : probsById.values.reduce((x, y) => x < y ? x : y);
 
       Color? probColor(int idEquipo) {
         final p = probsById[idEquipo];
@@ -1480,7 +1919,9 @@ class _MatchCardState extends State<_MatchCard> {
       String fmtProb(double p) => '${(p * 100).toStringAsFixed(2)}%';
 
       Widget rowForCard(TorneoPartidoEquipo e, {bool showProbInline = true}) {
-        final name = (e.equipoNombre).trim().isEmpty ? 'TBD' : e.equipoNombre.trim();
+        final name = (e.equipoNombre).trim().isEmpty
+            ? 'TBD'
+            : e.equipoNombre.trim();
         final score = e.punto;
         final isWinner = winner?.idEquipo == e.idEquipo;
 
@@ -1498,7 +1939,9 @@ class _MatchCardState extends State<_MatchCard> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: isWinner ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isWinner
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
@@ -1528,26 +1971,29 @@ class _MatchCardState extends State<_MatchCard> {
 
       Widget probsRightColumn(List<TorneoPartidoEquipo> list) {
         final maxP = maxProb;
-        final allEqual = (minProb != null && maxProb != null && minProb == maxProb);
+        final allEqual =
+            (minProb != null && maxProb != null && minProb == maxProb);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.end,
-          children: list.map((e) {
-            final p = probsById[e.idEquipo];
-            if (p == null) return const SizedBox.shrink();
-            final c = allEqual
-                ? null
-                : ((maxP != null && p == maxP) ? Colors.green : Colors.red);
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Text(
-                fmtProb(p),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: c,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            );
-          }).toList(growable: false),
+          children: list
+              .map((e) {
+                final p = probsById[e.idEquipo];
+                if (p == null) return const SizedBox.shrink();
+                final c = allEqual
+                    ? null
+                    : ((maxP != null && p == maxP) ? Colors.green : Colors.red);
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    fmtProb(p),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: c,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                );
+              })
+              .toList(growable: false),
         );
       }
 
@@ -1570,10 +2016,8 @@ class _MatchCardState extends State<_MatchCard> {
                     physics: const ClampingScrollPhysics(),
                     itemCount: list.length,
                     separatorBuilder: (_, __) => SizedBox(height: rowGap),
-                    itemBuilder: (_, index) => rowForCard(
-                      list[index],
-                      showProbInline: true,
-                    ),
+                    itemBuilder: (_, index) =>
+                        rowForCard(list[index], showProbInline: true),
                   ),
                 ),
               ),
@@ -1603,14 +2047,18 @@ class _MatchCardState extends State<_MatchCard> {
 
         return Column(
           children: [
-            ...rows.asMap().entries.map((e) {
-              final w = rowForCard(e.value);
-              if (e.key == rows.length - 1) return w;
-              return Padding(
-                padding: EdgeInsets.only(bottom: rowGap),
-                child: w,
-              );
-            }).toList(growable: false),
+            ...rows
+                .asMap()
+                .entries
+                .map((e) {
+                  final w = rowForCard(e.value);
+                  if (e.key == rows.length - 1) return w;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: rowGap),
+                    child: w,
+                  );
+                })
+                .toList(growable: false),
             if (equipos.length > rows.length) ...[
               const SizedBox(height: 2),
               Text(
@@ -1631,7 +2079,9 @@ class _MatchCardState extends State<_MatchCard> {
             builder: (ctx) {
               final isSerie = juegosSerie.length > 1;
 
-              List<TorneoPartidoEquipo> sortedEquiposFor(List<TorneoPartidoEquipo> items) {
+              List<TorneoPartidoEquipo> sortedEquiposFor(
+                List<TorneoPartidoEquipo> items,
+              ) {
                 final copy = [...items];
                 copy.sort((a, b) {
                   final c = b.punto.compareTo(a.punto);
@@ -1641,13 +2091,22 @@ class _MatchCardState extends State<_MatchCard> {
                 return copy;
               }
 
-              Widget equiposTable(List<TorneoPartidoEquipo> items, {double maxHeight = 220}) {
+              Widget equiposTable(
+                List<TorneoPartidoEquipo> items, {
+                double maxHeight = 220,
+              }) {
                 final rows = sortedEquiposFor(items);
                 final mean = _meanPoints(rows);
 
                 Widget row(TorneoPartidoEquipo e) {
-                  final name = (e.equipoNombre).trim().isEmpty ? 'TBD' : e.equipoNombre.trim();
-                  final tone = _toneColors(Theme.of(ctx).colorScheme, e.punto, mean);
+                  final name = (e.equipoNombre).trim().isEmpty
+                      ? 'TBD'
+                      : e.equipoNombre.trim();
+                  final tone = _toneColors(
+                    Theme.of(ctx).colorScheme,
+                    e.punto,
+                    mean,
+                  );
                   final prob = probsById[e.idEquipo];
                   final showProb = items.length > 2 && prob != null;
                   return Row(
@@ -1661,7 +2120,10 @@ class _MatchCardState extends State<_MatchCard> {
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: tone.bg,
                           borderRadius: BorderRadius.circular(999),
@@ -1670,9 +2132,9 @@ class _MatchCardState extends State<_MatchCard> {
                         child: Text(
                           '${e.punto}',
                           style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
-                                color: tone.fg,
-                                fontWeight: FontWeight.w800,
-                              ),
+                            color: tone.fg,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],
@@ -1685,10 +2147,14 @@ class _MatchCardState extends State<_MatchCard> {
                     children: rows
                         .asMap()
                         .entries
-                        .map((e) => Padding(
-                              padding: EdgeInsets.only(bottom: e.key == rows.length - 1 ? 0 : 6),
-                              child: row(e.value),
-                            ))
+                        .map(
+                          (e) => Padding(
+                            padding: EdgeInsets.only(
+                              bottom: e.key == rows.length - 1 ? 0 : 6,
+                            ),
+                            child: row(e.value),
+                          ),
+                        )
                         .toList(growable: false),
                   );
                 }
@@ -1701,10 +2167,14 @@ class _MatchCardState extends State<_MatchCard> {
                       children: rows
                           .asMap()
                           .entries
-                          .map((e) => Padding(
-                                padding: EdgeInsets.only(bottom: e.key == rows.length - 1 ? 0 : 6),
-                                child: row(e.value),
-                              ))
+                          .map(
+                            (e) => Padding(
+                              padding: EdgeInsets.only(
+                                bottom: e.key == rows.length - 1 ? 0 : 6,
+                              ),
+                              child: row(e.value),
+                            ),
+                          )
                           .toList(growable: false),
                     ),
                   ),
@@ -1746,7 +2216,9 @@ class _MatchCardState extends State<_MatchCard> {
                       const SizedBox(height: 8),
                       ...sorted.asMap().entries.map((e) {
                         return Padding(
-                          padding: EdgeInsets.only(bottom: e.key == sorted.length - 1 ? 0 : 12),
+                          padding: EdgeInsets.only(
+                            bottom: e.key == sorted.length - 1 ? 0 : 12,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -1777,10 +2249,7 @@ class _MatchCardState extends State<_MatchCard> {
                         if (lugarLabel != null) Text('Lugar: $lugarLabel'),
                         if (fechaLabel != null || horaLabel != null)
                           Text(
-                            'Hora: ${[
-                              if (fechaLabel != null) fechaLabel,
-                              if (horaLabel != null) horaLabel,
-                            ].join(' · ')}',
+                            'Hora: ${[if (fechaLabel != null) fechaLabel, if (horaLabel != null) horaLabel].join(' · ')}',
                           ),
                         if (estado != null) Text('Estado: $estado'),
                         if (partido.ronda != null)
@@ -1789,7 +2258,10 @@ class _MatchCardState extends State<_MatchCard> {
                           ),
                         if (equipos.isNotEmpty) ...[
                           const SizedBox(height: 12),
-                          Text('Equipos', style: Theme.of(ctx).textTheme.titleSmall),
+                          Text(
+                            'Equipos',
+                            style: Theme.of(ctx).textTheme.titleSmall,
+                          ),
                           const SizedBox(height: 8),
                           equiposTable(equipos, maxHeight: 220),
                         ],
@@ -1813,7 +2285,9 @@ class _MatchCardState extends State<_MatchCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (compact && bracketLabel != null && bracketLabel.trim().isNotEmpty) ...[
+              if (compact &&
+                  bracketLabel != null &&
+                  bracketLabel.trim().isNotEmpty) ...[
                 Text(
                   bracketLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -1823,7 +2297,9 @@ class _MatchCardState extends State<_MatchCard> {
                 ),
                 const SizedBox(height: 4),
               ],
-              if (!compact && bracketLabel != null && bracketLabel.trim().isNotEmpty) ...[
+              if (!compact &&
+                  bracketLabel != null &&
+                  bracketLabel.trim().isNotEmpty) ...[
                 Text(
                   bracketLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
@@ -1832,7 +2308,10 @@ class _MatchCardState extends State<_MatchCard> {
                 ),
                 SizedBox(height: metaGap),
               ],
-              if (!compact && (fechaLabel != null || horaLabel != null || lugarLabel != null))
+              if (!compact &&
+                  (fechaLabel != null ||
+                      horaLabel != null ||
+                      lugarLabel != null))
                 Row(
                   children: [
                     if (fechaLabel != null) ...[

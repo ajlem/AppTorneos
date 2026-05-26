@@ -197,6 +197,7 @@ class _CalendarioTabState extends State<CalendarioTab> {
     final arbitroLabel = (partido.arbitroNombre == null || partido.arbitroNombre!.trim().isEmpty)
         ? '—'
         : partido.arbitroNombre!.trim();
+    final puedeEditarDatosPartido = partido.esOrganizador;
 
     // Controladores para editar fecha/hora y lugar
     final fechaEditController = TextEditingController(text: fechaLabel);
@@ -218,12 +219,14 @@ class _CalendarioTabState extends State<CalendarioTab> {
                   children: [
                     TextFormField(
                       controller: fechaEditController,
+                      enabled: puedeEditarDatosPartido,
                       decoration: const InputDecoration(
                         labelText: 'Fecha (DD/MM/YYYY)',
                         hintText: '01/01/2026',
                       ),
                       readOnly: true,
-                      onTap: () async {
+                      onTap: puedeEditarDatosPartido
+                          ? () async {
                         final picked = await showDatePicker(
                           context: context,
                           initialDate: local,
@@ -235,17 +238,20 @@ class _CalendarioTabState extends State<CalendarioTab> {
                               '${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year.toString().padLeft(4, '0')}';
                           fechaEditController.text = formatted;
                         }
-                      },
+                      }
+                          : null,
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: horaEditController,
+                      enabled: puedeEditarDatosPartido,
                       decoration: const InputDecoration(
                         labelText: 'Hora (HH:MM)',
                         hintText: '14:30',
                       ),
                       readOnly: true,
-                      onTap: () async {
+                      onTap: puedeEditarDatosPartido
+                          ? () async {
                         final picked = await showTimePicker(
                           context: context,
                           initialTime: TimeOfDay.fromDateTime(local),
@@ -254,11 +260,13 @@ class _CalendarioTabState extends State<CalendarioTab> {
                           horaEditController.text =
                               '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
                         }
-                      },
+                      }
+                          : null,
                     ),
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: lugarEditController,
+                      enabled: puedeEditarDatosPartido,
                       decoration: const InputDecoration(
                         labelText: 'Lugar (opcional)',
                         hintText: 'Ej: Cancha 1',
@@ -498,7 +506,9 @@ class _CalendarioTabState extends State<CalendarioTab> {
 
     // Construir la fecha_hora desde los campos editables
     String? fechaHoraISO;
-    if (fechaEditController.text.isNotEmpty && horaEditController.text.isNotEmpty) {
+    if (puedeEditarDatosPartido &&
+      fechaEditController.text.isNotEmpty &&
+      horaEditController.text.isNotEmpty) {
       try {
         // Parsear DD/MM/YYYY
         final parts = fechaEditController.text.split('/');
@@ -532,8 +542,10 @@ class _CalendarioTabState extends State<CalendarioTab> {
 
       final update = PartidoUpdate(
         estado: selectedEstado,
-        fechaHora: fechaHoraISO,
-        lugar: lugarEditController.text.trim().isEmpty ? null : lugarEditController.text.trim(),
+        fechaHora: puedeEditarDatosPartido ? fechaHoraISO : null,
+        lugar: puedeEditarDatosPartido && lugarEditController.text.trim().isNotEmpty
+            ? lugarEditController.text.trim()
+            : null,
       );
 
       await _partidosApi.updatePartido(

@@ -146,8 +146,8 @@ const createSolicitudByTorneo = asyncHandler(async (req, res) => {
  * El parámetro 'id' de la URL es el idParticipacionEquipo.
  * Requiere el campo booleano 'aceptar'.
  *
- * Tras decidir, notifica al usuario que solicitó la participación del resultado.
- * El fallo en la notificación no interrumpe la respuesta.
+ * Tras decidir, notifica a los usuarios del equipo.
+ * El fallo en la notificación no debería interrumpir la respuesta.
  */
 const decidirSolicitud = asyncHandler(async (req, res) => {
   const idParticipacion = parsePositiveInt(req.params.id, "id");
@@ -156,8 +156,9 @@ const decidirSolicitud = asyncHandler(async (req, res) => {
     throw new AppError(400, "aceptar debe ser booleano");
   }
 
-  // Recuperamos la solicitud antes de decidir para tener los datos del solicitante
-  const solicitudPrevia = await participacionesService.getParticipacionById(idParticipacion);
+  // Recuperamos la solicitud antes de decidir para tener los datos
+  const solicitudPrevia =
+    await participacionesService.getParticipacionById(idParticipacion);
   if (!solicitudPrevia) {
     throw new AppError(404, "Participacion no encontrada");
   }
@@ -171,41 +172,17 @@ const decidirSolicitud = asyncHandler(async (req, res) => {
     throw new AppError(404, "Participacion no encontrada");
   }
 
-  // Respuesta principal ya lista — enviamos antes de intentar la notificación
+  // Enviamos la respuesta al cliente inmediatamente
   ok(res, data);
 
-  // Notificación secundaria: al usuario/equipo que pidió participar
-  try {
-    const aceptada = req.body.aceptar;
-
-    // id_usuario_solicitante puede estar en distintos campos según el modelo;
-    // ajusta el nombre de campo según tu schema real.
-    const idUsuarioDestino =
-      solicitudPrevia.id_usuario_solicitante ??
-      solicitudPrevia.id_usuario ??
-      solicitudPrevia.id_capitan;
-
-    if (idUsuarioDestino) {
-      await notificacionesService.crearNotificacion({
-        id_usuario_destino: idUsuarioDestino,
-        tipo: "decision_solicitud_participacion_torneo",
-        titulo: aceptada
-          ? "Participación en torneo aceptada"
-          : "Participación en torneo rechazada",
-        mensaje: aceptada
-          ? "Tu solicitud de participación en el torneo ha sido aceptada."
-          : "Tu solicitud de participación en el torneo ha sido rechazada.",
-        datos: {
-          id_participacion: idParticipacion,
-          id_torneo: solicitudPrevia.id_torneo,
-          id_equipo: solicitudPrevia.id_equipo,
-          aceptada,
-        },
-      });
-    }
-  } catch (notifError) {
-    console.error("[notificaciones] Error al notificar decisión de participación en torneo:", notifError);
-  }
+  // Notificamos a los miembros del equipo (no bloqueante)
+  // No hace falta await para no retrasar la respuesta
+  participacionesService.notificarDecisionMiembros({
+    idEquipo: solicitudPrevia.id_equipo,
+    aceptada: req.body.aceptar,
+    idParticipacion,
+    idTorneo: solicitudPrevia.id_torneo,
+  });
 });
 
 module.exports = {

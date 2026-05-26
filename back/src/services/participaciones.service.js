@@ -741,6 +741,59 @@ const decideSolicitud = async ({ idParticipacionEquipo, aceptar }) => {
   }
 };
 
+/**
+ * Notifica a todos los miembros de un equipo sobre la decisión
+ * (aceptación/rechazo) de su solicitud de participación en un torneo.
+ *
+ * @param {number} idEquipo - ID del equipo.
+ * @param {boolean} aceptada - true si fue aceptada, false si rechazada.
+ * @param {number} idParticipacion - ID de la participación (solicitud).
+ * @param {number} idTorneo - ID del torneo.
+ */
+const notificarDecisionMiembros = async ({ idEquipo, aceptada, idParticipacion, idTorneo }) => {
+  try {
+    const miembrosQuery = await pool.query(
+      `SELECT id_usuario FROM pertenece WHERE id_equipo = $1`,
+      [idEquipo]
+    );
+    const miembros = miembrosQuery.rows;
+
+    if (miembros.length === 0) {
+      console.warn(`[notificaciones] No se encontraron miembros para el equipo ${idEquipo}.`);
+      return;
+    }
+
+    const promesas = miembros.map(({ id_usuario }) =>
+      notificacionesService.crearNotificacion({
+        id_usuario_destino: id_usuario,
+        tipo: "decision_solicitud_participacion_torneo",
+        titulo: aceptada
+          ? "Participación en torneo aceptada"
+          : "Participación en torneo rechazada",
+        mensaje: aceptada
+          ? "Tu solicitud de participación en el torneo ha sido aceptada."
+          : "Tu solicitud de participación en el torneo ha sido rechazada.",
+        datos: {
+          id_participacion: idParticipacion,
+          id_torneo: idTorneo,
+          id_equipo: idEquipo,
+          aceptada,
+        },
+      })
+    );
+
+    await Promise.all(promesas);
+    console.log(
+      `[notificaciones] Notificaciones enviadas a ${miembros.length} miembros del equipo ${idEquipo}.`
+    );
+  } catch (notifError) {
+    console.error(
+      "[notificaciones] Error al notificar decisión de participación:",
+      notifError
+    );
+  }
+};
+
 module.exports = {
   listParticipaciones,
   getParticipacionById,
@@ -752,4 +805,5 @@ module.exports = {
   decideSolicitud,
   deleteParticipacionAndConsequences,
   verificarConflictosUsuariosEnTorneo,
+  notificarDecisionMiembros,
 };

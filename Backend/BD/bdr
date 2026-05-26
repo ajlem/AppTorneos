@@ -122,7 +122,11 @@ CREATE TABLE torneo (
 	norma_puntuacion TEXT,
 	preferencia_horario JSONB,
 	tipo_generacion_enfrentamientos VARCHAR(30),
-	CHECK (estado IN ('inscripcion_abierta', 'inscripcion_cerrada', 'inscripcion_terminada', 'en_curso', 'acabado', 'cancelado')),
+	-- Permitir estados intermedios y de cierre ('finalizado' y 'cerrado')
+	CHECK (estado IN (
+	  'inscripcion_abierta', 'inscripcion_cerrada', 'inscripcion_terminada',
+	  'en_curso', 'acabado', 'finalizado', 'cerrado', 'cancelado'
+	)),
 	CHECK (
 		tipo_generacion_enfrentamientos IS NULL
 		OR tipo_generacion_enfrentamientos IN ('balanceada', 'rotacion')
@@ -231,3 +235,12 @@ CREATE TABLE notificacion (
     fecha_creacion TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     fecha_leida TIMESTAMPTZ
 );
+
+-- Añadir columna para referenciar la participación campeona en el torneo
+ALTER TABLE torneo
+	ADD COLUMN IF NOT EXISTS id_campeon_participacion BIGINT;
+
+-- Crear FK hacia participacion_torneo_equipo si la tabla existe (CREATE ORDER en este script asegura que existe ahora)
+ALTER TABLE torneo
+	ADD CONSTRAINT torneo_campeon_participacion_fkey
+	FOREIGN KEY (id_campeon_participacion) REFERENCES participacion_torneo_equipo(id_participacion_equipo) ON DELETE SET NULL;

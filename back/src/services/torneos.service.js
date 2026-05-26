@@ -129,6 +129,7 @@ const getTorneoById = async (idTorneo) => {
       t.encuesta,
       t.norma_puntuacion,
       t.preferencia_horario,
+      t.id_campeon_participacion,
       t.tipo_generacion_enfrentamientos
      FROM torneo t
      JOIN categoria c ON c.id_categoria = t.id_categoria
@@ -829,6 +830,52 @@ async function getArbitrosTorneo(client, idTorneo) {
 
   return q.rows.map((r) => Number(r.id_arbitro_torneo));
 }
+
+// Para obtener datos adicionales de los árbitros (nombre, email, teléfono), hacemos una consulta con JOIN a usuario.
+const getArbitrosByTorneoId = async (idTorneo) => {
+  // Detectar si existe la columna id_torneo en arbitro_torneo
+  const hasIdTorneo = await pool.query(`
+    SELECT 1
+    FROM information_schema.columns
+    WHERE table_schema = current_schema()
+      AND table_name = 'arbitro_torneo'
+      AND column_name = 'id_torneo'
+    LIMIT 1
+  `);
+
+  // Construir la consulta según la existencia de la columna
+  const baseQuery = `
+    SELECT
+      at.id_arbitro_torneo,
+      u.id_usuario,
+      u.nombre_usuario,
+      u.nombre,
+      u.apellidos,
+      u.correo,
+      u.fotoperfil
+    FROM arbitro_torneo at
+    JOIN usuario u ON u.id_usuario = at.id_usuario
+  `;
+
+  const filterClause = `WHERE at.id_torneo = $1 OR at.id_torneo IS NULL`;
+  const orderClause = `ORDER BY at.id_arbitro_torneo ASC`;
+
+  const query = hasIdTorneo.rowCount
+    ? `${baseQuery} ${filterClause} ${orderClause}`
+    : `${baseQuery} ${orderClause}`;
+
+  const result = await pool.query(query, hasIdTorneo.rowCount ? [idTorneo] : []);
+  
+  return result.rows.map((r) => ({
+    id_arbitro_torneo: Number(r.id_arbitro_torneo),
+    id_usuario: Number(r.id_usuario),
+    nombre_usuario: r.nombre_usuario,
+    nombre: r.nombre,
+    apellidos: r.apellidos,
+    correo: r.correo,
+    fotoperfil: r.fotoperfil,
+  }));
+};
 
 /**
  * Asigna un árbitro a un partido. Ignora si ya estaba asignado (ON CONFLICT DO NOTHING).
@@ -2060,6 +2107,7 @@ module.exports = {
   createTorneo,
   updateTorneo,
   deleteTorneo,
+  getArbitrosByTorneoId,
   getFormularioByTorneoId,
   updateFormularioByTorneoId,
   generarEnfrentamientos,

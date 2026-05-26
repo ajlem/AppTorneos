@@ -6,6 +6,9 @@ import 'package:front/features/notificaciones/data/notificaciones_api.dart';
 import 'package:front/features/notificaciones/domain/notificacion.dart';
 import 'package:front/peticion/api_config.dart';
 
+import 'package:front/screens/perfil/gestion_invitaciones.dart'; //Para notificaciones de invitaciones (a arbitrar torneos)
+import 'package:front/screens/torneos/torneo_detalle_screen.dart'; // Para notificaciones relacionadas con torneos (p.ej. tu equipo ha sido aceptado en un torneo)
+
 class MisNotificacionesScreen extends StatefulWidget {
   const MisNotificacionesScreen({super.key});
 
@@ -112,10 +115,40 @@ class _MisNotificacionesScreenState extends State<MisNotificacionesScreen> {
         );
         break;
 
-      // Aquí agregarás más casos según los tipos reales de tu backend
-      // case 'solicitud_equipo':
-      //   Navigator.pushNamed(context, '/gestion_torneos', arguments: notificacion.datos);
-      //   break;
+      case 'arbitro_torneo':
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) => const GestionInvitacionesScreen()),
+        );
+        break;
+
+      case 'decision_solicitud_participacion_torneo':
+        final datos = notificacion.datos; // asume Map<String, dynamic>? o dynamic
+        if (datos is Map) {
+          final idTorneoRaw = datos['id_torneo'];
+          if (idTorneoRaw != null) {
+            final idTorneo = int.tryParse(idTorneoRaw.toString());
+            if (idTorneo != null && mounted) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => TorneoDetalleScreen(torneoId: idTorneo),
+                ),
+              );
+            } else if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('El ID del torneo no es válido')),
+              );
+            }
+          } else if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('La notificación no contiene id_torneo')),
+            );
+          }
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Notificación sin datos')),
+          );
+        }
+        break;  
 
       default:
         // Por defecto, solo mostrar un snackbar o no hacer nada
