@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import 'package:front/api/api_response.dart';
 import 'package:front/api/app_torneos_api_client.dart';
@@ -79,6 +82,52 @@ class EquiposApi {
     }
 
     return Equipo.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  /// Crea un nuevo equipo con soporte de subida de icono (multipart/form-data).
+  ///
+  /// [imageBytes] es el contenido binario de la imagen y [imageName] su nombre original.
+  /// Si [imageBytes] es null, la petición se envía sin fichero.
+  Future<Equipo> createEquipoMultipart(
+    EquipoCreate payload, {
+    Uint8List? imageBytes,
+    String? imageName,
+  }) async {
+    final fields = <String, String>{};
+    payload.toJson().forEach((key, value) {
+      if (value != null) fields[key] = value.toString();
+    });
+
+    final files = <http.MultipartFile>[];
+    if (imageBytes != null && imageBytes.isNotEmpty) {
+      files.add(
+        http.MultipartFile.fromBytes(
+          'icono',
+          imageBytes,
+          filename: imageName ?? 'equipo.png',
+          contentType: _guessImageMediaType(imageName),
+        ),
+      );
+    }
+
+    final res = await _api.postMultipartRaw('/equipos', fields: fields, files: files.isEmpty ? null : files);
+    final data = res.data;
+    if (data is! Map) {
+      throw const FormatException('Respuesta inesperada (equipo no es Map)');
+    }
+
+    return Equipo.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  MediaType _guessImageMediaType(String? fileName) {
+    final name = (fileName ?? '').toLowerCase();
+    if (name.endsWith('.png')) return MediaType('image', 'png');
+    if (name.endsWith('.webp')) return MediaType('image', 'webp');
+    if (name.endsWith('.gif')) return MediaType('image', 'gif');
+    if (name.endsWith('.jpg') || name.endsWith('.jpeg')) {
+      return MediaType('image', 'jpeg');
+    }
+    return MediaType('application', 'octet-stream');
   }
 
   /// Actualiza un equipo existente.

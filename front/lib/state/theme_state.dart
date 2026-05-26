@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Controlador del tema visual de la aplicación.
@@ -12,6 +13,8 @@ class ThemeState {
 
   /// Clave para guardar/leer la preferencia de tema en SharedPreferences.
   static const String _themeKey = 'app_theme_mode';
+
+  static bool _isToggling = false;
 
   /// Carga el tema persistido desde las preferencias.
   ///
@@ -29,13 +32,23 @@ class ThemeState {
   /// Si el modo actual es oscuro, cambia a claro y viceversa.
   /// La preferencia se guarda en [SharedPreferences] para la siguiente ejecución.
   static Future<void> toggleTheme() async {
+    if (_isToggling) return;
+    _isToggling = true;
+
     final prefs = await SharedPreferences.getInstance();
-    if (themeMode.value == ThemeMode.dark) {
-      themeMode.value = ThemeMode.light;
-      await prefs.setBool(_themeKey, false);
-    } else {
-      themeMode.value = ThemeMode.dark;
-      await prefs.setBool(_themeKey, true);
+    try {
+      final isCurrentlyDark = switch (themeMode.value) {
+        ThemeMode.dark => true,
+        ThemeMode.light => false,
+        ThemeMode.system =>
+          SchedulerBinding.instance.platformDispatcher.platformBrightness == Brightness.dark,
+      };
+
+      final nextMode = isCurrentlyDark ? ThemeMode.light : ThemeMode.dark;
+      themeMode.value = nextMode;
+      await prefs.setBool(_themeKey, nextMode == ThemeMode.dark);
+    } finally {
+      _isToggling = false;
     }
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:front/peticion/api_config.dart';
 import 'package:front/features/categorias/data/categorias_api.dart';
@@ -7,6 +9,8 @@ import 'package:front/features/equipos/data/equipos_api.dart';
 import 'package:front/features/equipos/domain/equipo.dart';
 import 'package:front/api/api_exception.dart';
 import 'package:front/state/jwt_storage.dart';
+
+import 'package:image_picker/image_picker.dart';
 
 class CrearEquipoScreen extends StatefulWidget {
   const CrearEquipoScreen({super.key});
@@ -24,6 +28,9 @@ class _CrearEquipoScreenState extends State<CrearEquipoScreen> {
   String? _errorCategorias;
   bool _enviando = false;
   bool _cargandoCategorias = true;
+  Uint8List? _pickedImageBytes;
+  String? _pickedImageName;
+  final ImagePicker _picker = ImagePicker();
 
   late final EquiposApi _equiposApi;
   late final CategoriasApi _categoriasApi;
@@ -67,6 +74,25 @@ class _CrearEquipoScreenState extends State<CrearEquipoScreen> {
     }
   }
 
+  Future<void> _pickImage() async {
+    try {
+      final XFile? file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1200,
+        maxHeight: 1200,
+        imageQuality: 85,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      setState(() {
+        _pickedImageBytes = bytes;
+        _pickedImageName = file.name;
+      });
+    } catch (e) {
+      // ignore errors silently for now
+    }
+  }
+
   void _crearEquipo() async {
     if (!_formKey.currentState!.validate()) return;
     if (_categoriaSeleccionada == null) {
@@ -84,14 +110,39 @@ class _CrearEquipoScreenState extends State<CrearEquipoScreen> {
           ? idUsuarioRaw
           : int.tryParse(idUsuarioRaw?.toString() ?? '');
 
-      final equipo = await _equiposApi.createEquipo(
-        EquipoCreate(
-          nombre: _nombreController.text.trim(),
-          descripcion: _descripcionController.text.trim(),
-          idCategoria: _categoriaSeleccionada!,
-          idUsuario: idUsuario,
-        ),
-      );
+      // If an image was picked, validate size and use multipart upload
+      Equipo equipo;
+      if (_pickedImageBytes != null) {
+        final length = _pickedImageBytes!.lengthInBytes;
+        if (length > 5 * 1024 * 1024) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('La imagen supera el límite de 5 MB')),
+          );
+          setState(() => _enviando = false);
+          return;
+        }
+
+        equipo = await _equiposApi.createEquipoMultipart(
+          EquipoCreate(
+            nombre: _nombreController.text.trim(),
+            descripcion: _descripcionController.text.trim(),
+            idCategoria: _categoriaSeleccionada!,
+            idUsuario: idUsuario,
+          ),
+          imageBytes: _pickedImageBytes,
+          imageName: _pickedImageName,
+        );
+      } else {
+        equipo = await _equiposApi.createEquipo(
+          EquipoCreate(
+            nombre: _nombreController.text.trim(),
+            descripcion: _descripcionController.text.trim(),
+            idCategoria: _categoriaSeleccionada!,
+            idUsuario: idUsuario,
+          ),
+        );
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Equipo "${equipo.nombre}" creado correctamente.')),
@@ -169,6 +220,27 @@ class _CrearEquipoScreenState extends State<CrearEquipoScreen> {
                   setState(() => _categoriaSeleccionada = value);
                 },
                 validator: (value) => value == null ? 'Selecciona una categoría' : null,
+              ),
+              const SizedBox(height: 20),
+              // Image picker
+              Row(
+                children: [
+                  Expanded(
+                    child: _pickedImageBytes == null
+                        ? const Text('Sin imagen seleccionada')
+                        : Image.memory(
+                            _pickedImageBytes!,
+                            height: 80,
+                            fit: BoxFit.cover,
+                          ),
+                  ),
+                  const SizedBox(width: 12),
+                  ElevatedButton.icon(
+                    onPressed: _pickImage,
+                    icon: const Icon(Icons.photo),
+                    label: const Text('Seleccionar'),
+                  ),
+                ],
               ),
               const SizedBox(height: 20),
               TextFormField(

@@ -121,7 +121,6 @@ class _InicioTabState extends State<InicioTab> {
                 _HomeHeroCard(
                   hero: home.hero,
                   stats: home.stats,
-                  featuredCategorias: featuredCategorias,
                   onJoinTournament: widget.onJoinTournament,
                   onCreateTournament: widget.onCreateTournament,
                 ),
@@ -196,14 +195,12 @@ class _HomeHeroCard extends StatelessWidget {
   const _HomeHeroCard({
     required this.hero,
     required this.stats,
-    required this.featuredCategorias,
     required this.onJoinTournament,
     required this.onCreateTournament,
   });
 
   final HomeHero hero;
   final HomeStats stats;
-  final List<Categoria> featuredCategorias;
   final VoidCallback? onJoinTournament;
   final VoidCallback? onCreateTournament;
 
@@ -292,7 +289,7 @@ class _HomeHeroCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 14),
-                  _AvatarCluster(categorias: featuredCategorias),
+                  const _AvatarCluster(),
                 ],
               ),
               const SizedBox(height: 20),
@@ -345,15 +342,10 @@ class _HomeHeroCard extends StatelessWidget {
 }
 
 class _AvatarCluster extends StatelessWidget {
-  const _AvatarCluster({required this.categorias});
-
-  final List<Categoria> categorias;
+  const _AvatarCluster();
 
   @override
   Widget build(BuildContext context) {
-    final baseUrl = ApiConfig.baseUrl;
-    final visible = categorias.take(3).toList(growable: false);
-
     return SizedBox(
       width: 108,
       height: 108,
@@ -370,63 +362,7 @@ class _AvatarCluster extends StatelessWidget {
             top: 0,
             child: _FloatingTile(label: 'RANK', value: 'A+'),
           ),
-          if (visible.isNotEmpty)
-            Positioned(
-              left: 8,
-              bottom: 6,
-              child: _MiniAvatar(
-                categoria: visible.first,
-                baseUrl: baseUrl,
-              ),
-            ),
-          if (visible.length > 1)
-            Positioned(
-              right: 10,
-              bottom: 8,
-              child: _MiniAvatar(
-                categoria: visible[1],
-                baseUrl: baseUrl,
-              ),
-            ),
-          if (visible.length > 2)
-            Positioned(
-              left: 42,
-              top: 42,
-              child: _MiniAvatar(
-                categoria: visible[2],
-                baseUrl: baseUrl,
-              ),
-            ),
         ],
-      ),
-    );
-  }
-}
-
-class _MiniAvatar extends StatelessWidget {
-  const _MiniAvatar({required this.categoria, required this.baseUrl});
-
-  final Categoria categoria;
-  final String baseUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withOpacity(0.75), width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.18),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: CategoriaIconAvatar(
-        categoria: categoria,
-        baseUrl: baseUrl,
-        size: 42,
       ),
     );
   }

@@ -29,6 +29,8 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: 'Torneando',
           themeMode: themeMode,
+          themeAnimationDuration: const Duration(milliseconds: 280),
+          themeAnimationCurve: Curves.easeInOutCubic,
           theme: _buildLightTheme(),
           darkTheme: _buildDarkTheme(),
           home: const MainShell(),

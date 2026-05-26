@@ -86,7 +86,7 @@ const getHomeOverview = async ({
 
   return {
     hero: {
-      title: "List@ para el siguiente reto?",
+      title: "Listo para el siguiente reto?",
       subtitle:
         "Explora categorías, sigue los torneos que vienen y entra al siguiente reto sin perder el ritmo.",
     },
