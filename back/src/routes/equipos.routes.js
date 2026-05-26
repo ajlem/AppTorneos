@@ -53,8 +53,8 @@ router.get("/:idEquipo/elo-historial", controller.getEloHistorialEquipo);
 // Obtener equipo por ID (público)
 router.get("/:id", controller.getEquipoById);
 
-// Crear equipo (público, sin icono)
-router.post("/", controller.createEquipo);
+// Crear equipo (público) - permite subida de icono via multipart/form-data
+router.post("/", upload.single("icono"), controller.createEquipo);
 
 // Actualizar equipo (público, sin autenticación)
 router.put("/:id", controller.updateEquipo);
@@ -62,7 +62,6 @@ router.put("/:id", controller.updateEquipo);
 // Obtener icono del equipo
 router.get("/:id/icono", controller.getEquipoIcono);
 
-// Crear equipo con subida de icono (público)
-router.post("/", upload.single("icono"), controller.createEquipo);
+// (ruta anterior combinada arriba)
 
 module.exports = router;

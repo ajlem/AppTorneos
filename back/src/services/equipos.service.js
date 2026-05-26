@@ -28,7 +28,7 @@ const listEquipos = async ({ limit, offset, nombre, categoriaId }) => {
   const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
 
   const result = await pool.query(
-    `SELECT e.id_equipo, e.nombre, e.descripcion, e.elo, e.id_categoria, c.nombre AS categoria_nombre
+    `SELECT e.id_equipo, e.nombre, e.descripcion, e.elo, e.id_categoria, e.icono, c.nombre AS categoria_nombre
      FROM equipo e
      LEFT JOIN categoria c ON c.id_categoria = e.id_categoria
      ${where}
@@ -44,7 +44,7 @@ const listEquipos = async ({ limit, offset, nombre, categoriaId }) => {
  */
 const getEquipoById = async (idEquipo) => {
   const result = await pool.query(
-    `SELECT e.id_equipo, e.nombre, e.descripcion, e.elo, e.id_categoria, c.nombre AS categoria_nombre
+    `SELECT e.id_equipo, e.nombre, e.descripcion, e.elo, e.id_categoria, e.icono, c.nombre AS categoria_nombre
      FROM equipo e
      LEFT JOIN categoria c ON c.id_categoria = e.id_categoria
      WHERE e.id_equipo = $1`,
@@ -59,7 +59,8 @@ const getEquipoById = async (idEquipo) => {
  */
 const getEquipoIcono = async (idEquipo) => {
   const result = await pool.query(
-    `SELECT c.icono, c.icono_bin, c.icono_mime
+    `SELECT e.icono AS equipo_icono, e.icono_bin AS equipo_icono_bin, e.icono_mime AS equipo_icono_mime,
+            c.icono AS categoria_icono, c.icono_bin AS categoria_icono_bin, c.icono_mime AS categoria_icono_mime
        FROM equipo e
        LEFT JOIN categoria c ON c.id_categoria = e.id_categoria
        WHERE e.id_equipo = $1`,
@@ -110,16 +111,17 @@ const createEquipo = async ({
   elo,
   id_categoria,
   id_usuario,
+  icono,
 }) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
 
     const result = await client.query(
-      `INSERT INTO equipo (nombre, descripcion, elo, id_categoria)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO equipo (nombre, descripcion, elo, id_categoria, icono)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING id_equipo`,
-      [nombre, descripcion || null, elo ?? 1200, id_categoria],
+      [nombre, descripcion || null, elo ?? 1200, id_categoria, icono || null],
     );
 
     const idEquipo = result.rows[0].id_equipo;
