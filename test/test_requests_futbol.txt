@@ -1,6 +1,6 @@
 
 ========================================
-2026-05-25T15:37:23.705Z
+2026-05-27T10:46:14.893Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/1
@@ -17,7 +17,7 @@ RESPONSE:
     "id_partido": "1",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-01T15:36:55.139Z",
+    "fecha_hora": "2026-06-01T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -25,7 +25,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.727Z
+2026-05-27T10:46:14.946Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/1/puntuaciones
@@ -97,7 +97,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.735Z
+2026-05-27T10:46:14.962Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/2
@@ -114,7 +114,7 @@ RESPONSE:
     "id_partido": "2",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-01T15:36:55.139Z",
+    "fecha_hora": "2026-06-01T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -122,7 +122,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.747Z
+2026-05-27T10:46:14.993Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/2/puntuaciones
@@ -194,7 +194,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.756Z
+2026-05-27T10:46:15.008Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/3
@@ -211,7 +211,7 @@ RESPONSE:
     "id_partido": "3",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-01T15:36:55.139Z",
+    "fecha_hora": "2026-06-01T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -219,7 +219,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.772Z
+2026-05-27T10:46:15.039Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/3/puntuaciones
@@ -291,7 +291,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.779Z
+2026-05-27T10:46:15.051Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/4
@@ -308,7 +308,7 @@ RESPONSE:
     "id_partido": "4",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-01T15:36:55.139Z",
+    "fecha_hora": "2026-06-01T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -316,7 +316,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.794Z
+2026-05-27T10:46:15.076Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/4/puntuaciones
@@ -388,7 +388,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.803Z
+2026-05-27T10:46:15.088Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/5
@@ -405,7 +405,7 @@ RESPONSE:
     "id_partido": "5",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-09T15:36:55.139Z",
+    "fecha_hora": "2026-06-09T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -413,7 +413,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.816Z
+2026-05-27T10:46:15.119Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/5/puntuaciones
@@ -485,7 +485,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.824Z
+2026-05-27T10:46:15.134Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/6
@@ -502,7 +502,7 @@ RESPONSE:
     "id_partido": "6",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-09T15:36:55.139Z",
+    "fecha_hora": "2026-06-09T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -510,7 +510,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.838Z
+2026-05-27T10:46:15.161Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/6/puntuaciones
@@ -582,7 +582,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.850Z
+2026-05-27T10:46:15.174Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/7
@@ -599,7 +599,7 @@ RESPONSE:
     "id_partido": "7",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-09T15:36:55.139Z",
+    "fecha_hora": "2026-06-09T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -607,7 +607,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.867Z
+2026-05-27T10:46:15.203Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/7/puntuaciones
@@ -679,7 +679,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.875Z
+2026-05-27T10:46:15.216Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/8
@@ -696,7 +696,7 @@ RESPONSE:
     "id_partido": "8",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-09T15:36:55.139Z",
+    "fecha_hora": "2026-06-09T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -704,7 +704,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.893Z
+2026-05-27T10:46:15.251Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/8/puntuaciones
@@ -776,7 +776,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.903Z
+2026-05-27T10:46:15.268Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/9
@@ -793,7 +793,7 @@ RESPONSE:
     "id_partido": "9",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-17T15:36:55.139Z",
+    "fecha_hora": "2026-06-17T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -801,7 +801,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.920Z
+2026-05-27T10:46:15.307Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/9/puntuaciones
@@ -873,7 +873,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.928Z
+2026-05-27T10:46:15.321Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/10
@@ -890,7 +890,7 @@ RESPONSE:
     "id_partido": "10",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-17T15:36:55.139Z",
+    "fecha_hora": "2026-06-17T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -898,7 +898,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.944Z
+2026-05-27T10:46:15.346Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/10/puntuaciones
@@ -970,7 +970,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.952Z
+2026-05-27T10:46:15.358Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/11
@@ -987,7 +987,7 @@ RESPONSE:
     "id_partido": "11",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-17T15:36:55.139Z",
+    "fecha_hora": "2026-06-17T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -995,7 +995,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.965Z
+2026-05-27T10:46:15.385Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/11/puntuaciones
@@ -1067,7 +1067,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.972Z
+2026-05-27T10:46:15.396Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/12
@@ -1084,7 +1084,7 @@ RESPONSE:
     "id_partido": "12",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-17T15:36:55.139Z",
+    "fecha_hora": "2026-06-17T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1092,7 +1092,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.981Z
+2026-05-27T10:46:15.429Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/12/puntuaciones
@@ -1164,7 +1164,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.988Z
+2026-05-27T10:46:15.444Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/13
@@ -1181,7 +1181,7 @@ RESPONSE:
     "id_partido": "13",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-25T15:36:55.139Z",
+    "fecha_hora": "2026-06-25T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1189,7 +1189,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:23.997Z
+2026-05-27T10:46:15.478Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/13/puntuaciones
@@ -1261,7 +1261,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.004Z
+2026-05-27T10:46:15.493Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/14
@@ -1278,7 +1278,7 @@ RESPONSE:
     "id_partido": "14",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-25T15:36:55.139Z",
+    "fecha_hora": "2026-06-25T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1286,7 +1286,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.013Z
+2026-05-27T10:46:15.527Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/14/puntuaciones
@@ -1358,7 +1358,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.020Z
+2026-05-27T10:46:15.543Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/15
@@ -1375,7 +1375,7 @@ RESPONSE:
     "id_partido": "15",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-25T15:36:55.139Z",
+    "fecha_hora": "2026-06-25T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1383,7 +1383,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.028Z
+2026-05-27T10:46:15.653Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/15/puntuaciones
@@ -1455,7 +1455,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.034Z
+2026-05-27T10:46:15.690Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/16
@@ -1472,7 +1472,7 @@ RESPONSE:
     "id_partido": "16",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-06-25T15:36:55.139Z",
+    "fecha_hora": "2026-06-25T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1480,7 +1480,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.044Z
+2026-05-27T10:46:15.721Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/16/puntuaciones
@@ -1552,7 +1552,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.049Z
+2026-05-27T10:46:15.735Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/17
@@ -1569,7 +1569,7 @@ RESPONSE:
     "id_partido": "17",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-03T15:36:55.139Z",
+    "fecha_hora": "2026-07-03T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1577,7 +1577,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.061Z
+2026-05-27T10:46:15.758Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/17/puntuaciones
@@ -1649,7 +1649,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.066Z
+2026-05-27T10:46:15.772Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/18
@@ -1666,7 +1666,7 @@ RESPONSE:
     "id_partido": "18",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-03T15:36:55.139Z",
+    "fecha_hora": "2026-07-03T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1674,7 +1674,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.076Z
+2026-05-27T10:46:15.796Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/18/puntuaciones
@@ -1746,7 +1746,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.081Z
+2026-05-27T10:46:15.809Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/19
@@ -1763,7 +1763,7 @@ RESPONSE:
     "id_partido": "19",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-03T15:36:55.139Z",
+    "fecha_hora": "2026-07-03T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1771,7 +1771,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.093Z
+2026-05-27T10:46:15.838Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/19/puntuaciones
@@ -1843,7 +1843,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.099Z
+2026-05-27T10:46:15.851Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/20
@@ -1860,7 +1860,7 @@ RESPONSE:
     "id_partido": "20",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-03T15:36:55.139Z",
+    "fecha_hora": "2026-07-03T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1868,7 +1868,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.111Z
+2026-05-27T10:46:15.879Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/20/puntuaciones
@@ -1940,7 +1940,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.118Z
+2026-05-27T10:46:15.891Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/21
@@ -1957,7 +1957,7 @@ RESPONSE:
     "id_partido": "21",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-11T15:36:55.139Z",
+    "fecha_hora": "2026-07-11T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -1965,7 +1965,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.129Z
+2026-05-27T10:46:15.917Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/21/puntuaciones
@@ -2037,7 +2037,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.137Z
+2026-05-27T10:46:15.929Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/22
@@ -2054,7 +2054,7 @@ RESPONSE:
     "id_partido": "22",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-11T15:36:55.139Z",
+    "fecha_hora": "2026-07-11T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2062,7 +2062,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.148Z
+2026-05-27T10:46:15.961Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/22/puntuaciones
@@ -2134,7 +2134,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.155Z
+2026-05-27T10:46:15.976Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/23
@@ -2151,7 +2151,7 @@ RESPONSE:
     "id_partido": "23",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-11T15:36:55.139Z",
+    "fecha_hora": "2026-07-11T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2159,7 +2159,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.166Z
+2026-05-27T10:46:16.005Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/23/puntuaciones
@@ -2231,7 +2231,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.174Z
+2026-05-27T10:46:16.018Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/24
@@ -2248,7 +2248,7 @@ RESPONSE:
     "id_partido": "24",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-11T15:36:55.139Z",
+    "fecha_hora": "2026-07-11T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2256,7 +2256,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.186Z
+2026-05-27T10:46:16.043Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/24/puntuaciones
@@ -2328,7 +2328,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.192Z
+2026-05-27T10:46:16.063Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/25
@@ -2345,7 +2345,7 @@ RESPONSE:
     "id_partido": "25",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-19T15:36:55.139Z",
+    "fecha_hora": "2026-07-19T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2353,7 +2353,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.204Z
+2026-05-27T10:46:16.088Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/25/puntuaciones
@@ -2425,7 +2425,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.210Z
+2026-05-27T10:46:16.101Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/26
@@ -2442,7 +2442,7 @@ RESPONSE:
     "id_partido": "26",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-19T15:36:55.139Z",
+    "fecha_hora": "2026-07-19T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2450,7 +2450,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.223Z
+2026-05-27T10:46:16.127Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/26/puntuaciones
@@ -2522,7 +2522,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.229Z
+2026-05-27T10:46:16.141Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/27
@@ -2539,7 +2539,7 @@ RESPONSE:
     "id_partido": "27",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-19T15:36:55.139Z",
+    "fecha_hora": "2026-07-19T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2547,7 +2547,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.241Z
+2026-05-27T10:46:16.171Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/27/puntuaciones
@@ -2619,7 +2619,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.247Z
+2026-05-27T10:46:16.183Z
 ========================================
 METHOD: PUT
 ENDPOINT: partidos/28
@@ -2636,7 +2636,7 @@ RESPONSE:
     "id_partido": "28",
     "id_torneo": "1",
     "torneo_nombre": "Liga Futbol Test",
-    "fecha_hora": "2026-07-19T15:36:55.139Z",
+    "fecha_hora": "2026-07-19T10:45:23.137Z",
     "lugar": null,
     "estado": "acabado"
   },
@@ -2644,7 +2644,7 @@ RESPONSE:
 }
 
 ========================================
-2026-05-25T15:37:24.260Z
+2026-05-27T10:46:16.207Z
 ========================================
 METHOD: POST
 ENDPOINT: partidos/28/puntuaciones

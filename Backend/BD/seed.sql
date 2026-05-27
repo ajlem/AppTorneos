@@ -14,10 +14,7 @@ INSERT INTO tipo_torneo (nombre, descripcion)
 VALUES
 	('Liga', 'Todos contra todos (puntos por victoria/empate)'),
 	('Eliminación directa', 'Bracket: el perdedor queda eliminado'),
-	('Eliminación por serie', 'Eliminación multi por bloques de series repetidas y clasificación por puntos'),
-	('Serie + final (con tiempos)', 'Series y final por mejores tiempos'),
-	('Eliminatorias por rondas', 'Rondas sucesivas con clasificacion por puestos/tiempos'),
-	('Eliminación progresiva', 'Cada ronda elimina un porcentaje de participantes')
+	('Eliminación por serie', 'Eliminación multi por bloques de series repetidas y clasificación por puntos')
 ON CONFLICT (nombre) DO NOTHING;
 
 INSERT INTO categoria (nombre, participantes_por_partida, norma, descripcion)

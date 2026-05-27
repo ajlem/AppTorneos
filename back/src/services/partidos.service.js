@@ -1000,11 +1000,11 @@ const registrarPuntuacionesArbitro = async ({
 
     await client.query("COMMIT");
 
-    // Avance automático de ronda (Eliminación directa)
+    // Avance automático de ronda (tipos de eliminación)
     // Nota: se ejecuta DESPUÉS del commit para reutilizar la lógica existente
     // de generar ronda y evitar transacciones anidadas.
     let avance = null;
-    if (esEliminacionDirecta && rondaPartido != null) {
+    if ((esEliminacionDirecta || esEliminacionPorSerie) && rondaPartido != null) {
       try {
         const maxRondaRes = await pool.query(
           `SELECT MAX(ronda) AS max_ronda FROM partido WHERE id_torneo = $1`,
