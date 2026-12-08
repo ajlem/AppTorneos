@@ -1,50 +1,256 @@
-# AppTorneos
+# Torneando
 
-Aplicación de gestión de torneos para la asignatura 21782 - Laboratori de Projectes de Software.
+Aplicación multiplataforma para **crear y gestionar torneos deportivos de cualquier disciplina**, desde una liga de fútbol hasta una competición de atletismo con varios participantes por prueba.
 
-Este README está pensado para el equipo de front.
+Proyecto desarrollado para la asignatura **Laboratorio de Proyectos de Software** (4.º curso, 2025-26) del **Grado en Ingeniería Informática**.
 
-## 1) Pregunta frecuente: para que sirve back/nada.js
+> **Equipo:** Antonio Marí, Antoni Jaume, Juan Marí, Jiasheng Liu
 
-Si, sirve.
+La asignatura consistía en plantear y desarrollar un proyecto propio en equipo, cumpliendo una planificación y una carga de trabajo equivalentes a los créditos ECTS de la asignatura. En nuestro caso optamos por construir una aplicación completa **front + back** y aprovecharla para aprender tecnologías que no habíamos usado antes, principalmente **Flutter/Dart** para el cliente y **Node.js + PostgreSQL** para el servidor.
 
-`back/nada.js` es el punto de arranque del backend:
+---
 
-- levanta el servidor Node en el puerto configurado,
-- usa `back/src/app.js` (donde estan rutas y middlewares),
-- cierra correctamente el pool de PostgreSQL cuando se para el proceso.
+## Índice
 
-En resumen: `back/nada.js` no tiene logica de negocio, pero es el archivo que inicia la API.
+- [Funcionalidades](#funcionalidades)
+- [Tecnologías](#tecnologías)
+- [Arquitectura](#arquitectura)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Modelo de datos](#modelo-de-datos)
+- [Formatos de torneo](#formatos-de-torneo)
+- [Sistema ELO y predicciones](#sistema-elo-y-predicciones)
+- [API REST](#api-rest)
+- [Puesta en marcha](#puesta-en-marcha)
+- [Pruebas](#pruebas)
+- [Limitaciones y líneas de mejora](#limitaciones-y-líneas-de-mejora)
 
-## 2) Arranque rapido para front
+---
 
-Levantar backend + BD:
+## Funcionalidades
 
-```bash
-docker compose up --build -d
-```
+### Usuarios y perfiles
 
-Comprobar que esta vivo:
+- Registro e inicio de sesión con contraseña hasheada y **token JWT**.
+- Perfil de usuario editable, con foto de perfil.
+- Tema claro/oscuro persistente entre sesiones.
+- Notificaciones e invitaciones (a equipos y a torneos como árbitro).
 
-```bash
-curl http://localhost:3000/health
-```
+### Equipos y categorías
 
-Respuesta esperada:
+- Catálogo de **categorías** deportivas con icono, número de participantes por partido y norma de puntuación.
+- Asociación entre categorías y tipos de torneo disponibles.
+- Creación y gestión de equipos, con icono, plantilla de jugadores y entrenadores.
+- Solicitudes de ingreso a un equipo, con aceptación o rechazo por parte del entrenador.
 
-```json
-{ "ok": true, "data": { "status": "ok", "db": "connected" } }
-```
+### Torneos
 
-Base URL para front:
+- Creación de torneos mediante un asistente, eligiendo categoría, tipo de torneo, fechas, límite de equipos y preferencias de horario.
+- **Formulario de inscripción personalizable**: el organizador define las preguntas y los equipos responden al solicitar plaza.
+- Estados del torneo (`inscripcion_abierta`, `en_curso`, `acabado`, etc.).
+- Gestión de solicitudes de participación y decisión del organizador.
+- Generación automática de enfrentamientos y calendario según el formato del torneo.
+- Clasificación, jornadas, rondas, brackets y designación de campeón.
+
+### Partidos y arbitraje
+
+- Calendario de partidos con fecha, hora y lugar.
+- Asignación de árbitros a torneos y detección de conflictos de horario.
+- Registro de puntuaciones por parte del árbitro, junto con un **acta** del partido.
+- Recálculo automático de la clasificación y del **ELO** de los equipos tras cada resultado.
+
+### Estadísticas y predicciones
+
+- Historial de ELO por equipo y evolución en gráficas.
+- Ranking de equipos dentro de una categoría.
+- Predicción de resultados mediante un modelo basado en ELO (y Bradley-Terry para partidos con más de dos participantes).
+- Página de inicio con estadísticas globales, categorías y torneos próximos o en curso.
+- Pestaña **Destacados** con el equipo con mejor ELO de cada categoría.
+
+### Interfaz
+
+- Aplicación Flutter con Material 3, temas claro y oscuro, animaciones y gráficas.
+- Navegación principal mediante pestañas: Inicio, Torneos, Categorías, Destacados, Estadísticas y Calendario.
+- Pantallas específicas de detalle de torneo, creación de torneo, perfil y notificaciones.
+- Cliente HTTP centralizado que interpreta el contrato de respuesta común del backend.
+
+---
+
+## Tecnologías
+
+| Capa | Tecnologías |
+|---|---|
+| **Frontend** | Flutter, Dart, Material 3, `http`, `shared_preferences`, `fl_chart`, `table_calendar`, `image_picker`, `file_picker`, `google_fonts`, `flutter_animate` |
+| **Backend** | Node.js 20, Express 4, PostgreSQL (`pg`), JWT (`jsonwebtoken`), Multer, CORS |
+| **Base de datos** | PostgreSQL 15, esquema relacional con campos `JSONB` para datos flexibles |
+| **Predicciones** | Python 3 (modelo ELO / Bradley-Terry, sin dependencias externas) |
+| **Infraestructura** | Docker, Docker Compose |
+| **Pruebas** | Mocha + scripts de integración y peticiones `curl` de ejemplo |
+
+---
+
+## Arquitectura
+
+![Arquitectura de Torneando](docs/arquitectura.png)
+
+El backend sigue una separación por capas:
+
+- **`routes`**: definición de endpoints y middlewares por recurso.
+- **`controllers`**: validación de peticiones y construcción de respuestas.
+- **`services`**: lógica de negocio y consultas SQL.
+- **`db`**: pool de conexiones a PostgreSQL.
+- **`middleware`**: autenticación JWT, subida de archivos, manejo de errores y 404.
+
+El frontend sigue una organización **feature-first**: cada dominio funcional agrupa sus modelos (`domain`), clientes de API (`data`) y widgets propios (`widgets`), mientras que `screens` contiene las pantallas y la estructura de navegación.
+
+---
+
+## Estructura del repositorio
 
 ```text
-http://localhost:3000/api/v1
+.
+├── back/                        # API REST Node.js/Express
+│   ├── nada.js                  # Punto de entrada del servidor
+│   └── src/
+│       ├── app.js               # Configuración de Express y middlewares
+│       ├── controllers/         # Controladores por recurso
+│       ├── db/                  # Pool de PostgreSQL
+│       ├── middleware/          # JWT, subidas, errores, 404
+│       ├── routes/              # Rutas de la API v1
+│       ├── services/            # Lógica de negocio y SQL
+│       └── utils/               # Utilidades y errores de aplicación
+│
+├── Backend/
+│   └── BD/                      # Esquema, seeds y scripts SQL auxiliares
+│       ├── bdr                  # Esquema completo de la base de datos
+│       ├── seed.sql             # Datos de ejemplo (usuarios, torneos, etc.)
+│       └── *.sql                # Scripts de demo, pruebas y migraciones puntuales
+│
+├── front/                       # Aplicación Flutter
+│   ├── lib/
+│   │   ├── main.dart            # Entrada y temas de la aplicación
+│   │   ├── api/                 # Cliente HTTP genérico y contrato de respuesta
+│   │   ├── features/            # Módulos por dominio (torneos, equipos, ...)
+│   │   ├── peticion/            # Configuración de API y peticiones de auth
+│   │   ├── screens/             # Pantallas, pestañas y navegación principal
+│   │   └── state/               # Auth, almacenamiento de JWT y tema
+│   ├── pubspec.yaml
+│   └── android/ ios/ web/ ...   # Plataformas soportadas por Flutter
+│
+├── python/
+│   ├── nada.py                  # Cliente Python de apoyo para probar la API
+│   └── prediccion.py            # Predicciones ELO / Bradley-Terry
+│
+├── test/                        # Pruebas manuales: Mocha, SQL y peticiones curl
+├── Dockerfile                   # Imagen del backend
+├── docker-compose.yml           # Backend + PostgreSQL con esquema y seed
+├── package.json                 # Dependencias y scripts del backend
+└── README.md
 ```
 
-## 3) Contrato de respuesta (importante para front)
+> Nota: `back/` contiene el código de la API y `Backend/BD/` únicamente los scripts de base de datos.
 
-Exito:
+---
+
+## Modelo de datos
+
+El esquema está diseñado para que una misma aplicación sirva para deportes muy distintos, no solo para enfrentamientos 1 contra 1.
+
+**Identidad y roles**
+
+- `usuario`: cuenta, credenciales y datos de perfil.
+- `equipo`: nombre, descripción, ELO e icono.
+- `pertenece`: jugadores miembros de un equipo, con fecha de alta y baja.
+- `entrenador_equipo`: entrenadores de un equipo.
+- `solicitud_equipo`: solicitudes de ingreso a un equipo y su estado.
+- `invitacion` y `notificacion`: invitaciones a equipos/torneos y avisos a usuarios.
+
+**Competición**
+
+- `tipo_torneo` y `categoria`: catálogos de formatos y disciplinas.
+- `categoria_tipo_torneo`: qué formatos admite cada categoría.
+- `torneo`: datos generales, estado, formulario de inscripción (`encuesta` en `JSONB`), norma de puntuación y preferencias de horario.
+- `participacion_torneo_equipo`: inscripción de un equipo en un torneo, estado y puntuación acumulada.
+- `partido`: fecha, lugar, estado, jornada, ronda, orden y enlace al partido siguiente del bracket.
+- `participacion_partido`: equipos que compiten en un partido y puntos obtenidos.
+- `arbitro_torneo` y `arbitro_partido`: árbitros asignados y acta del encuentro (`JSONB`).
+
+**Histórico**
+
+- `historial_elo`: registro de cada variación de ELO de un equipo, con fecha y descripción.
+
+---
+
+## Formatos de torneo
+
+La generación de enfrentamientos se adapta al tipo de torneo y al campo `categoria.participantes_por_partida`:
+
+| Formato | Descripción |
+|---|---|
+| **Liga** | Todos contra todos. Genera jornadas y, si hay 2 participantes por partido, round robin con ida y vuelta. Con más participantes por partido agrupa en jornadas rotativas. |
+| **Eliminación directa** | Bracket clásico: el perdedor queda eliminado y el ganador avanza de ronda. |
+| **Eliminación por serie** | Varias series por ronda; clasifican los mejores según la norma de puntuación. |
+| **Serie + final (con tiempos)** | Series clasificatorias y final; permite ordenar por puntos o por tiempo. |
+| **Eliminatorias por rondas** | Rondas sucesivas con clasificación por serie y plazas extra para los mejores globales. |
+| **Eliminación progresiva** | En cada ronda se elimina un porcentaje de los peores hasta quedar un campeón. |
+
+La norma de puntuación (`torneo.norma_puntuacion`) es configurable. Se admiten formatos como:
+
+- `3-1-0` para liga (victoria-empate-derrota).
+- `modo=posiciones;pos1=10;pos2=6;pos3=4;...` para competiciones por posiciones.
+- `victoria=3;empate=1;derrota=0` como formato explícito.
+
+Los endpoints principales de generación y avance son:
+
+```text
+POST /api/v1/torneos/:idTorneo/generar-enfrentamientos
+POST /api/v1/torneos/:idTorneo/bracket/eliminacion/generar
+POST /api/v1/torneos/:idTorneo/bracket/eliminacion/avanzar
+```
+
+---
+
+## Sistema ELO y predicciones
+
+Cada equipo parte de un ELO inicial de `1200`. Cuando un árbitro registra el resultado de un partido:
+
+1. Se actualizan los puntos de `participacion_partido`.
+2. Se recalcula la puntuación acumulada del torneo.
+3. Se guarda el acta del partido, si se envía.
+4. Se ajusta el ELO de los equipos comparando su rendimiento esperado con el real.
+5. Se registra el cambio en `historial_elo`.
+
+El cálculo usa la fórmula estándar de ELO (`K = 32`) y, para partidos con más de dos equipos, una comparación por pares (pairwise) que estima la posición esperada y la posición real de cada participante.
+
+La predicción de un partido está disponible en:
+
+```text
+GET /api/v1/partidos/:id/prediccion
+```
+
+El backend obtiene el ELO histórico de los equipos a la fecha del partido y ejecuta `python/prediccion.py` como proceso externo. Para dos equipos se usa la probabilidad ELO habitual; para más de dos, un modelo Bradley-Terry equivalente.
+
+El script también puede usarse directamente:
+
+```bash
+# Predicción a partir de los ELO actuales de dos equipos (con la API en marcha)
+python python/prediccion.py --equipos 1 2
+
+# Predicción indicando ELOs manualmente y una fecha de corte
+python python/prediccion.py --elos 1450 1320 --fecha 2026-05-18T20:30:00Z
+```
+
+---
+
+## API REST
+
+- **URL base:** `http://localhost:3000/api/v1`
+- **Health check:** `GET http://localhost:3000/health`
+- **Formato:** JSON. Las subidas de imágenes usan `multipart/form-data`.
+- **Autenticación:** `Authorization: Bearer <token>` en las rutas protegidas (perfil, actualización de torneos, solicitudes de equipos, etc.).
+
+### Contrato de respuesta
+
+Éxito:
 
 ```json
 {
@@ -60,288 +266,163 @@ Error:
 {
   "ok": false,
   "error": {
-    "message": "descripcion del error",
+    "message": "descripción del error",
     "details": null
   }
 }
 ```
 
-Recomendacion front:
+### Recursos principales
 
-- si `ok === false`, mostrar `error.message` al usuario.
-- si hay `error.details`, usarlo para debug/log.
+| Recurso | Endpoints destacados |
+|---|---|
+| **Usuarios** | `POST /usuarios/register`, `POST /usuarios/login`, `GET /usuarios`, `GET /usuarios/:id`, `PUT /usuarios/me`, `POST /usuarios/me/profile-pic`, `GET /usuarios/:id/calendario` |
+| **Categorías** | `GET /categorias`, `GET /categorias/:id/icono`, `POST /categorias`, `GET /categorias/:id/tipos-torneo` |
+| **Equipos** | Listado, detalle, creación y actualización de equipos; `GET /equipos/:id/elo-historial`, `GET/POST /equipos/:id/solicitudes`, `PATCH /equipos/solicitudes/:idSolicitudEquipo/decision` |
+| **Tipos de torneo** | `GET /tipos-torneo` |
+| **Torneos** | CRUD, `GET /torneos/:id/clasificacion`, `GET /torneos/:id/partidos`, `GET /torneos/:id/participaciones`, formulario y solicitudes, generación de enfrentamientos |
+| **Partidos** | CRUD, `GET /partidos/:id/prediccion`, `POST /partidos/:id/puntuaciones` |
+| **Participaciones** | CRUD y `PATCH /participaciones/:id/decision` |
+| **Estadísticas** | `GET /estadisticas/equipos-usuario/:idUsuario`, `GET /estadisticas/elo-historial/:idUsuario`, `GET /estadisticas/ranking/:idUsuario` |
+| **Invitaciones** | Crear invitaciones, consultar pendientes, aceptar y rechazar |
+| **Notificaciones** | Crear, consultar por usuario, marcar como leída y eliminar |
+| **Home** | `GET /home` con estadísticas, categorías y torneos próximos o en curso |
 
-## 4) Endpoints por casos de uso de front
+### Ejemplos rápidos
 
-### 4.1 Listados y detalle
-
-- `GET /categorias?limit=50&offset=0`
-- `GET /usuarios?limit=50&offset=0&q=`
-- `GET /usuarios/:id`
-- `GET /equipos?limit=50&offset=0&nombre=`
-- `GET /equipos/:id`
-- `GET /torneos?limit=50&offset=0&estado=&organizadorId=&categoriaId=&tipoTorneoId=`
-- `GET /torneos/:id`
-- `GET /partidos?limit=50&offset=0&torneoId=&estado=`
-- `GET /partidos/:id`
-- `GET /participaciones?limit=50&offset=0&torneoId=&equipoId=&estado=`
-- `GET /participaciones/:id`
-
-### 4.2 CRUD basico
-
-- `POST /categorias` (multipart/form-data, campo archivo `icono` opcional)
-- `GET /categorias/:id/icono`
-- `POST /usuarios`
-- `PUT /usuarios/:id`
-- `DELETE /usuarios/:id`
-- `POST /equipos`
-- `PUT /equipos/:id`
-- `DELETE /equipos/:id`
-- `POST /torneos`
-- `PUT /torneos/:id`
-- `DELETE /torneos/:id`
-- `POST /partidos`
-- `PUT /partidos/:id`
-- `DELETE /partidos/:id`
-- `POST /participaciones`
-- `PUT /participaciones/:id`
-- `DELETE /participaciones/:id`
-
-Ejemplo de alta de categoria con icono:
+Iniciar sesión con un usuario de ejemplo:
 
 ```bash
-curl -X POST "http://localhost:3000/api/v1/categorias" \
-  -F "nombre=Futbol 7" \
-  -F "participantes_por_partida=2" \
-  -F "norma=3-1-0" \
-  -F "descripcion=Categoria de prueba" \
-  -F "icono=@./mi-icono.png"
+curl -X POST http://localhost:3000/api/v1/usuarios/login \
+  -H "Content-Type: application/json" \
+  -d '{"correo":"organizador@app.com","password":"password123"}'
 ```
 
-En respuestas de categorias se devuelve:
-
-- `icono`: nombre del archivo en servidor.
-- `icono_url`: ruta para obtener la imagen (`/api/v1/categorias/:id/icono`).
-
-Si no se envia `icono`, el backend usa un icono por defecto.
-
-### 4.3 Flujo especial: formulario del torneo + solicitudes
-
-1. Organizador define formulario JSON del torneo:
-
-- `PUT /torneos/:id/formulario`
-
-Body ejemplo:
-
-```json
-{
-  "formulario": {
-    "preguntas": [
-      { "id": "p1", "texto": "Cuantos jugadores sois", "tipo": "numero" },
-      { "id": "p2", "texto": "Nivel del equipo", "tipo": "texto" }
-    ]
-  }
-}
-```
-
-2. Front consulta formulario para pintarlo:
-
-- `GET /torneos/:id/formulario`
-
-3. Equipo envia solicitud con respuestas:
-
-- `POST /torneos/:id/solicitudes`
-
-Body ejemplo:
-
-```json
-{
-  "id_equipo": 3,
-  "respuesta": {
-    "p1": 12,
-    "p2": "Intermedio"
-  }
-}
-```
-
-4. Organizador lista solicitudes:
-
-- `GET /torneos/:id/solicitudes?estado=pendiente`
-
-5. Organizador decide aceptar o rechazar:
-
-- `PATCH /participaciones/:id/decision`
-
-Body:
-
-```json
-{ "aceptar": true }
-```
-
-Estados resultantes:
-
-- `aceptar=true` -> `jugando`
-- `aceptar=false` -> `eliminado`
-
-### 4.4 Flujo arbitro: cargar puntuaciones del partido
-
-Endpoint:
-
-- `POST /partidos/:id/puntuaciones`
-
-Body ejemplo:
-
-```json
-{
-  "id_arbitro_torneo": 2,
-  "acta": { "observaciones": "Partido limpio" },
-  "puntuaciones": [
-    { "id_participacion_equipo": 10, "punto": 3 },
-    { "id_participacion_equipo": 11, "punto": 1 }
-  ]
-}
-```
-
-Al guardar:
-
-- se actualiza `participacion_partido.punto` (puntos de ese partido),
-- se recalcula `participacion_torneo_equipo.puntuacion` (acumulado del torneo),
-- se guarda el acta en `arbitro_partido` si se envia `id_arbitro_torneo`.
-- si el partido tiene varios equipos, se ajusta el Elo de cada uno comparando su posición esperada frente a la posición real.
-- la respuesta incluye `elo_actualizado` con `posicion_esperada`, `posicion_real`, `score_esperado` y `score_real` por equipo.
-
-### 4.5 Flujo organizador: generacion de enfrentamientos
-
-Endpoint principal:
-
-- `POST /torneos/:idTorneo/generar-enfrentamientos`
-
-Comportamiento por tipo de torneo:
-
-- Liga:
-  - usa `categoria.participantes_por_partida`,
-  - guarda `partido.jornada` para organizar calendario,
-  - si participantes por partido = 2, genera round robin con ida y vuelta,
-  - si participantes por partido > 2, genera jornadas por grupos rotativos de tamano N,
-  - usa `torneo.preferencia_horario.dias` para asignar fechas,
-  - en el modelo actual los partidos de liga no usan `ronda`.
-- Eliminacion directa:
-  - genera un bracket inicial (ronda 1),
-  - cada avance crea la siguiente ronda hasta final,
-  - usa `partido.ronda`, `partido.orden_ronda` y `partido.id_partido_siguiente`.
-- Serie + final (con tiempos):
-  - genera series en ronda 1 con `participantes_por_partido`,
-  - al avanzar, clasifica a final segun `norma_puntuacion`,
-  - permite criterio por tiempo (`criterio=asc`) o por puntos (`criterio=desc`).
-- Eliminatorias por rondas:
-  - genera ronda 1 por series,
-  - en cada avance clasifica por serie y opcionalmente mejores globales,
-  - crea nuevas rondas hasta final.
-- Eliminación progresiva:
-  - genera ronda 1 por grupos,
-  - en cada avance elimina un porcentaje de peores,
-  - continua hasta quedar un campeon.
-
-Endpoints adicionales de eliminacion:
-
-- `POST /torneos/:idTorneo/bracket/eliminacion/generar`
-- `POST /torneos/:idTorneo/bracket/eliminacion/avanzar`
-
-Regla actual para avanzar en eliminacion:
-
-- todos los partidos de la ronda actual deben estar en estado `acabado`.
-
-Parametros soportados en `norma_puntuacion` para eliminaciones multi-participante:
-
-- `criterio=asc|desc`:
-  - `asc`: menor punto/tiempo es mejor.
-  - `desc`: mayor punto es mejor.
-- `clasifican_por_serie=N`: clasificados directos por serie.
-- `mejores_tiempos=N`: cupos extra por ranking global de no clasificados.
-- `finalistas=N`: tamano de final para "Serie + final (con tiempos)".
-- `porcentaje_eliminacion=N`: porcentaje eliminado por ronda en "Eliminación progresiva".
-
-### 4.6 Reglas de negocio de categorias y puntuacion (importante)
-
-La app esta pensada para categorias generales, no solo futbol.
-
-Campos clave en base de datos:
-
-- `categoria.participantes_por_partida`: cuantos participantes compiten en un partido/evento.
-- `torneo.norma_puntuacion`: regla de puntos del torneo (win/draw/loss u otras variantes).
-- `partido.jornada`: numero de jornada para calendario de liga.
-
-Criterio funcional objetivo:
-
-- la generacion de enfrentamientos debe considerar `participantes_por_partida`.
-- para categorias de mas de 2 participantes por partido (ejemplo: atletismo con 8),
-  la asignacion de participantes debe formar grupos de tamano N por partido.
-- `norma_puntuacion` define como se asignan puntos en `participacion_torneo_equipo.puntuacion`.
-
-Estado actual de implementacion (v1):
-
-- la carga de resultados y calculo ELO en backend esta implementada para 1v1,
-- partidos con mas de 2 participaciones para ELO no estan soportados aun,
-- en eliminacion actual se exige cantidad de equipos potencia de 2,
-- en liga con mas de 2 participantes por partido se usa agrupacion rotativa por jornada (primera version).
-
-Convencion recomendada para `norma_puntuacion`:
-
-- usar formato textual estable para poder parsear luego en backend,
-- ejemplo simple para liga: `3-1-0` (ganar-empatar-perder),
-- para formatos de ranking (mas de 2 participantes), definir una convención explicita.
-
-Ejemplo sugerido para ranking:
-
-- `rank:8,6,4,3,2,1,0,0`
-  - indica puntuacion por posicion final en un evento de 8 participantes.
-
-Nota tecnica:
-
-- conviene mantener `norma_puntuacion` como texto por ahora,
-- y centralizar su parser en backend cuando se implemente soporte multi-participante.
-
-## 5) Ejemplos cortos para tests de front
-
-Listar torneos:
+Listado de 10 torneos:
 
 ```bash
 curl "http://localhost:3000/api/v1/torneos?limit=10&offset=0"
 ```
 
-Ver solicitudes pendientes de un torneo:
+Registrar las puntuaciones de un partido:
 
 ```bash
-curl "http://localhost:3000/api/v1/torneos/1/solicitudes?estado=pendiente"
+curl -X POST http://localhost:3000/api/v1/partidos/1/puntuaciones \
+  -H "Content-Type: application/json" \
+  -d '{
+    "id_arbitro_torneo": 1,
+    "acta": { "observaciones": "Partido sin incidencias" },
+    "puntuaciones": [
+      { "id_participacion_equipo": 1, "punto": 3 },
+      { "id_participacion_equipo": 2, "punto": 1 }
+    ]
+  }'
 ```
 
-## 6) Notas utiles para el equipo de front
+---
 
-- No hay autenticacion en v1, por lo que no hace falta token.
-- CORS esta habilitado para desarrollo.
-- Todas las fechas se tratan como valores de PostgreSQL (`timestamptz` en varios campos).
-- Si envias IDs que no existen, recibiras error 400/404 segun el caso.
+## Puesta en marcha
 
-## 7) Cliente Python (opcional para pruebas)
+### Requisitos
 
-Hay helper en `python/nada.py` para probar endpoints rapido:
+- Docker y Docker Compose.
+- Flutter SDK (versión de Dart `^3.11.3`, véase `front/pubspec.yaml`).
+- Python 3 (solo necesario para las predicciones).
+
+### Backend + base de datos
 
 ```bash
-python3 python/nada.py
+docker compose up --build -d
 ```
 
-## 8) Comandos de soporte
+Esto levanta:
 
-Ver logs:
+- PostgreSQL en el puerto `5432`, cargando automáticamente el esquema (`Backend/BD/bdr`) y los datos de ejemplo (`Backend/BD/seed.sql`).
+- La API Node.js en el puerto `3000`.
+
+El frontend Flutter no se incluye en `docker-compose`; se ejecuta por separado (ver más abajo).
+
+Comprobar que todo funciona:
 
 ```bash
-docker compose logs app
-docker compose logs postgres
+curl http://localhost:3000/health
 ```
 
-Recrear BD desde cero (borra datos):
+Respuesta esperada:
+
+```json
+{ "ok": true, "data": { "status": "ok", "db": "connected" } }
+```
+
+El seed incluye usuarios de prueba, entre ellos:
+
+```text
+admin@app.com        / password123
+organizador@app.com  / password123
+```
+
+Para recrear la base de datos desde cero (elimina los datos):
 
 ```bash
 docker compose down -v
 docker compose up --build -d
 ```
+
+### Frontend
+
+```bash
+cd front
+flutter pub get
+flutter run -d chrome
+```
+
+La URL del backend se detecta automáticamente según la plataforma:
+
+- Web: mismo host, puerto `3000`.
+- Emulador de Android: `http://10.0.2.2:3000/api/v1`.
+- Escritorio: `http://127.0.0.1:3000/api/v1`.
+
+También se puede sobrescribir:
+
+```bash
+flutter run --dart-define=API_BASE_URL=http://localhost:3000/api/v1
+```
+
+### Backend sin Docker (alternativa opcional)
+
+Con una instancia de PostgreSQL accesible (con el esquema y el seed ya cargados) y las variables de entorno `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME` configuradas:
+
+```bash
+npm install
+npm start
+```
+
+---
+
+## Pruebas
+
+El repositorio incluye pruebas y material de apoyo en `test/`:
+
+- `test/test.js`: suite básica con Mocha.
+- `test_*.js`: scripts de prueba de flujos concretos (fútbol, baloncesto, atletismo, eliminación...).
+- `test_requests*.txt`: peticiones `curl` de ejemplo.
+- `*.sql`: datos y escenarios preparados para probar torneos y ligas.
+
+Ejecutar la suite de Mocha:
+
+```bash
+npm test
+```
+
+---
+
+## Limitaciones y líneas de mejora
+
+El proyecto se desarrolló en el marco de una asignatura y tiene margen de mejora, especialmente en lo relativo a robustez y despliegue:
+
+- La autenticación JWT no está aplicada de forma uniforme: algunas rutas de gestión siguen siendo públicas.
+- El esquema se asegura al arrancar mediante `ALTER TABLE ... IF NOT EXISTS`; lo ideal sería un sistema de migraciones versionadas.
+- Algunas rutas de subida de archivos usan rutas absolutas y valores por defecto pensados para desarrollo.
+- Las predicciones son un modelo estadístico basado en ELO, sin calibración con resultados históricos reales.
+- Las pruebas son en su mayoría manuales o scripts de integración; no hay tests automáticos del frontend.
+- No se incluye pipeline de CI/CD ni configuración de despliegue en producción.
